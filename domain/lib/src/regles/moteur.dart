@@ -1,0 +1,211 @@
+import '../horloge/horloge_de_confiance.dart';
+import '../journal/entree_journal.dart';
+import '../journal/registre_journal.dart';
+import '../ports/stockage_securise.dart';
+import 'commandes.dart';
+import 'decideur.dart';
+import 'etat.dart';
+import 'evenements.dart';
+import 'refus.dart';
+import 'totp.dart';
+
+/// Résultat d'une commande exécutée par le moteur.
+sealed class Resultat {
+  const Resultat();
+}
+
+final class Execute extends Resultat {
+  const Execute(this.entrees);
+
+  /// Entrées inscrites au journal (déblocage éventuel en premier).
+  final List<EntreeJournal> entrees;
+}
+
+final class Refuse extends Resultat {
+  const Refuse(this.refus);
+  final Refus refus;
+
+  @override
+  String toString() => 'Refuse(${refus.code.name})';
+}
+
+final class DeblocageNecessaire extends Resultat {
+  const DeblocageNecessaire(this.besoins, {required this.urgencePossible});
+  final List<Besoin> besoins;
+
+  /// La voie d'urgence suffirait (limites Q10, hors quota).
+  final bool urgencePossible;
+}
+
+/// Moteur de règles : seule porte d'entrée des écritures.
+///
+/// L'interface envoie une [Commande] ; le moteur la décide (R1–R4), inscrit
+/// les événements acceptés au journal (R5) puis met à jour la projection.
+final class MoteurRegles {
+  MoteurRegles({
+    required this._registre,
+    required this._horloge,
+    required this._verificateur,
+    required this._stockage,
+  });
+
+  static const String cleTrimestreUrgence = 'urgence.dernier_trimestre';
+  static String cleDernierPas(String contact) =>
+      'confiance.dernier_pas.$contact';
+
+  final RegistreJournal _registre;
+  final HorlogeDeConfiance _horloge;
+  final VerificateurCodeConfiance _verificateur;
+  final StockageSecurise _stockage;
+
+  EtatFinances _etat = EtatFinances();
+  Future<void> _file = Future.value();
+
+  /// Projection courante, en lecture.
+  EtatFinances get etat => _etat;
+
+  /// Vérifie le journal, reconstruit la projection et clôt les périodes
+  /// échues. Lève [JournalCorrompu] si la chaîne est rompue.
+  Future<void> ouvrir({PointDeControle? depuis}) => _enFile(() async {
+    await _registre.ouvrir(depuis: depuis);
+    final etat = EtatFinances();
+    await for (final e in _registre.lireTout()) {
+      etat.appliquer(e);
+    }
+    _etat = etat;
+    final instant = await _horloge.maintenant();
+    await _cloturer(instant);
+  });
+
+  Future<Resultat> executer(Commande commande, {Deblocage? deblocage}) =>
+      _enFile(() => _executer(commande, deblocage));
+
+  Future<T> _enFile<T>(Future<T> Function() f) {
+    final r = _file.then((_) => f());
+    _file = r.then((_) {}, onError: (_) {});
+    return r;
+  }
+
+  Future<Resultat> _executer(Commande commande, Deblocage? deblocage) async {
+    final DateTime instant;
+    try {
+      instant = await _horloge.maintenant();
+    } on HorlogeReculee {
+      return const Refuse(Refus(CodeRefus.horlogeNonFiable));
+    }
+    await _cloturer(instant);
+    final fiabilite = await _horloge.fiabilite();
+    final ctx = await _contexte(commande, deblocage, instant, fiabilite);
+    final decision = Decideur(_etat)
+        .decider(commande, ctx, deblocage: deblocage);
+    switch (decision) {
+      case Refusee(:final refus):
+        return Refuse(refus);
+      case DeblocageRequis(:final besoins):
+        return DeblocageNecessaire(
+          besoins,
+          urgencePossible: decision.urgencePossible,
+        );
+      case Acceptee(:final operations):
+        final entrees = await _inscrire(operations, instant);
+        await _memoriser(entrees);
+        return Execute(entrees);
+    }
+  }
+
+  Future<List<EntreeJournal>> _inscrire(
+    List<OperationAInscrire> operations,
+    DateTime instant,
+  ) async {
+    final entrees = await _registre.inscrire(operations, instant);
+    entrees.forEach(_etat.appliquer);
+    return entrees;
+  }
+
+  Future<void> _cloturer(DateTime instant) async {
+    final ctx = Contexte(instant: instant, horlogeFiable: true);
+    while (true) {
+      final op = Decideur(_etat).prochaineCloture(ctx);
+      if (op == null) return;
+      await _inscrire([op], instant);
+    }
+  }
+
+  /// Q17 : quota d'urgence et derniers codes copiés hors de la base, pour
+  /// survivre à la restauration d'une sauvegarde ancienne.
+  Future<void> _memoriser(List<EntreeJournal> entrees) async {
+    for (final e in entrees) {
+      final d = e.donnees;
+      if (e.type == Ev.deblocageAccorde) {
+        if (d['voie'] == 'urgence') {
+          await _stockage.ecrire(
+            cleTrimestreUrgence,
+            d['trimestre']! as String,
+          );
+        }
+        final contact = d['contact'];
+        if (contact is String) {
+          await _stockage.ecrire(cleDernierPas(contact), '${d['pas']}');
+        }
+      }
+      if (e.type == Ev.confianceDesignee) {
+        await _stockage.ecrire(
+          cleDernierPas(d['id']! as String),
+          '${d['pas']}',
+        );
+        final ancienne = d['contact_ancienne'];
+        if (ancienne is String) {
+          await _stockage.ecrire(
+            cleDernierPas(ancienne),
+            '${d['pas_ancienne']}',
+          );
+        }
+      }
+    }
+  }
+
+  Future<Contexte> _contexte(
+    Commande commande,
+    Deblocage? deblocage,
+    DateTime instant,
+    FiabiliteHorloge fiabilite,
+  ) async {
+    final active = _etat.personneActive(
+      Contexte(instant: instant, horlogeFiable: true).aujourdhui,
+    );
+    // Code de la personne active : déblocage ou validation d'un remplacement.
+    final codeActive = switch ((commande, deblocage)) {
+      (_, DeblocageConfiance(:final code)) => code,
+      (RemplacerPersonneDeConfiance(:final codeAncienne), _) => codeAncienne,
+      _ => null,
+    };
+    final (idNouvelle, codeNouvelle) = switch (commande) {
+      DesignerPersonneDeConfiance(:final id, :final code) => (id, code),
+      RemplacerPersonneDeConfiance(:final id, :final codeNouvelle) => (
+        id,
+        codeNouvelle,
+      ),
+      _ => (null, null),
+    };
+    final pasConfiance = active == null || codeActive == null
+        ? null
+        : await _verificateur.verifier(active.id, codeActive, instant);
+    final pasNouvelle = idNouvelle == null
+        ? null
+        : await _verificateur.verifier(idNouvelle, codeNouvelle!, instant);
+
+    final derniersPas = <String, int>{};
+    for (final id in [active?.id, idNouvelle].whereType<String>()) {
+      final v = int.tryParse(await _stockage.lire(cleDernierPas(id)) ?? '');
+      if (v != null) derniersPas[id] = v;
+    }
+    return Contexte(
+      instant: instant,
+      horlogeFiable: fiabilite.autoriseOperationSensible,
+      pasConfiance: pasConfiance,
+      pasNouvelle: pasNouvelle,
+      trimestreUrgenceStocke: await _stockage.lire(cleTrimestreUrgence),
+      derniersPasStockes: derniersPas,
+    );
+  }
+}
