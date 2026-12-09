@@ -1,0 +1,13 @@
+# Décisions d'architecture (ADR)
+
+Format court : contexte, décision, conséquences. Une ADR acceptée ne se modifie
+pas ; on la remplace par une nouvelle qui la cite.
+
+| N° | Titre | Statut |
+|----|-------|--------|
+| [0001](0001-workspace-trois-paquets.md) | Workspace pub en trois paquets | Acceptée |
+| [0002](0002-montants-gnf-int64.md) | Montants : type `Gnf` sur int64 | Acceptée |
+| [0003](0003-chiffrement-sqlite3mc-sqlcipher.md) | Base chiffrée : SQLite3MultipleCiphers en mode SQLCipher | Acceptée |
+| [0004](0004-format-affichage-gnf.md) | Format d'affichage des montants | Acceptée |
+| [0005](0005-cle-base-stockage-securise.md) | Clé de la base dans le Keystore / Keychain | Acceptée |
+| [0006](0006-integration-continue.md) | Intégration continue | Acceptée |

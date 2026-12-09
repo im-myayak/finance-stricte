@@ -1,0 +1,19 @@
+name: finance_stricte_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - domain
+  - data
+  - app
+
+dev_dependencies:
+  lints: ^6.1.0
+
+# SQLite3MultipleCiphers au lieu de SQLite standard (voir docs/adr/0003).
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
