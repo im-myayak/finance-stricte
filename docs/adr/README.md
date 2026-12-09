@@ -13,3 +13,4 @@ pas ; on la remplace par une nouvelle qui la cite.
 | [0006](0006-integration-continue.md) | Intégration continue | Acceptée |
 | [0007](0007-journal-chaine-hmac.md) | Journal en ajout seul chaîné par HMAC-SHA256 | Acceptée |
 | [0008](0008-horloge-de-confiance.md) | Horloge de confiance | Acceptée |
+| [0009](0009-moteur-de-regles.md) | Moteur de règles R1–R4 | Proposée |
