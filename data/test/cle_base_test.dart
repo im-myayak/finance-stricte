@@ -15,6 +15,9 @@ class CoffreMemoire implements CoffreCles {
     ecritures++;
     valeurs[nom] = valeur;
   }
+
+  @override
+  Future<void> supprimer(String nom) async => valeurs.remove(nom);
 }
 
 void main() {

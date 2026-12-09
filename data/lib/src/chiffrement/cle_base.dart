@@ -1,14 +1,14 @@
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:finance_domain/finance_domain.dart';
+
 /// Stockage sécurisé des secrets (Keystore Android / Keychain iOS).
 ///
 /// L'implémentation réelle (flutter_secure_storage) vit dans `app/` pour que
-/// cette couche reste en Dart pur et testable sans Flutter.
-abstract interface class CoffreCles {
-  Future<String?> lire(String nom);
-  Future<void> ecrire(String nom, String valeur);
-}
+/// cette couche reste en Dart pur et testable sans Flutter. C'est aussi le
+/// [StockageSecurise] du domaine (Q17, horloge, accès).
+abstract interface class CoffreCles implements StockageSecurise {}
 
 /// Clé de chiffrement de la base : 256 bits aléatoires.
 final class CleBase {
