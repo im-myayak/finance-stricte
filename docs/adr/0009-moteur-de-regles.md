@@ -31,7 +31,7 @@ Date : 2026-12-09 · Statut : proposée (interprétations à valider par Yaya)
 | Q12, Q13 | Personne de confiance optionnelle ; remplacement avec l'ancienne : 7 jours ; sans : urgence consommée + 30 jours. |
 | Q15, Q18 | Transferts hors budget, frais en catégorie Frais plafonnée. Solde négatif refusé en espèces / Mobile Money (non déblocable), autorisé en banque. |
 
-## Interprétations à confirmer
+## Choix validés par Yaya (2026-12-09)
 1. Disponible insuffisant (sans dépassement de plafond) : personne de confiance
    seulement ; l'urgence passe par un déblocage de coffre (≤ 25 %).
 2. Assouplissement d'un coffre (Q7) : personne de confiance seulement.
@@ -40,6 +40,8 @@ Date : 2026-12-09 · Statut : proposée (interprétations à valider par Yaya)
 4. Seule la période ouverte accepte des opérations ; une date dans une période
    clôturée est refusée.
 5. Baisse du minimum d'épargne : effet à la période suivante ; jamais sous 1 %.
+
+## Interprétations à confirmer
 6. Arrêt d'un engagement : effet à la période suivante.
 7. Annulation d'un revenu : seulement le dernier, si ses réserves et parts de
    coffre n'ont pas été consommées.
