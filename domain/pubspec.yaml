@@ -1,0 +1,12 @@
+name: finance_domain
+description: Domaine en Dart pur (règles R1 à R5). Aucune dépendance Flutter.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dev_dependencies:
+  coverage: ^1.16.2
+  lints: ^6.1.0
+  test: ^1.32.0
