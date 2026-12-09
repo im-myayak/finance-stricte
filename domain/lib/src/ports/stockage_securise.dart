@@ -6,6 +6,7 @@
 abstract interface class StockageSecurise {
   Future<String?> lire(String cle);
   Future<void> ecrire(String cle, String valeur);
+  Future<void> supprimer(String cle);
 }
 
 final class StockageSecuriseEnMemoire implements StockageSecurise {
@@ -16,4 +17,7 @@ final class StockageSecuriseEnMemoire implements StockageSecurise {
 
   @override
   Future<void> ecrire(String cle, String valeur) async => valeurs[cle] = valeur;
+
+  @override
+  Future<void> supprimer(String cle) async => valeurs.remove(cle);
 }

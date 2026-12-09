@@ -1,6 +1,9 @@
 /// Domaine de l'application : Dart pur, sans Flutter.
 library;
 
+export 'src/acces/minuterie_verrouillage.dart';
+export 'src/acces/politique_pin.dart';
+export 'src/acces/service_acces.dart';
 export 'src/argent/format_gnf.dart';
 export 'src/argent/gnf.dart';
 export 'src/horloge/horloge_de_confiance.dart';

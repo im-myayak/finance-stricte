@@ -143,17 +143,24 @@ final class RegistreJournal {
   /// Séquences annulées.
   Set<int> get annulees => Set.unmodifiable(_annulees);
 
-  /// Vérifie tout le journal (ou à partir de [depuis]) et prépare l'écriture.
-  /// Lève [JournalCorrompu] si la chaîne est rompue.
-  Future<void> ouvrir({PointDeControle? depuis}) async {
-    final r = await verifier(depuis: depuis);
+  /// Vérifie le journal et prépare l'écriture. Lève [JournalCorrompu] si
+  /// la chaîne est rompue. Voir [verifier] pour [depuis] et [complet].
+  Future<void> ouvrir({PointDeControle? depuis, bool complet = false}) async {
+    final r = await verifier(depuis: depuis, complet: complet);
     if (r is JournalRompu) throw JournalCorrompu(r);
     _ouvert = true;
   }
 
-  /// Vérifie la chaîne. Avec [depuis], ne revérifie que la suite du point de
-  /// contrôle (après avoir validé sa signature).
-  Future<Integrite> verifier({PointDeControle? depuis}) async {
+  /// Vérifie la chaîne.
+  ///
+  /// Avec [depuis] (point de contrôle, après validation de sa signature) :
+  /// - [complet] faux : ne revérifie que la suite du point de contrôle ;
+  /// - [complet] vrai : revérifie tout, et exige en plus que le journal
+  ///   contienne l'entrée du point de contrôle (sinon : tronqué).
+  Future<Integrite> verifier({
+    PointDeControle? depuis,
+    bool complet = false,
+  }) async {
     var seqAttendue = 1;
     var macPrec = macOrigine;
     DateTime? tsPrec;
@@ -177,15 +184,23 @@ final class RegistreJournal {
       if (!egauxTempsConstant(ancre.mac, depuis.mac)) {
         return JournalRompu(depuis.sequence, CauseRupture.chainageRompu);
       }
-      // Les annulations antérieures au point de contrôle sont relues
-      // sans revérifier les MAC (lecture seule, peu coûteuse).
-      await for (final e in _stockage.lireDepuis(1)) {
-        if (e.sequence > depuis.sequence) break;
-        _noterAnnulation(e, annulees, annulations);
+      // Le contenu de l'ancre doit correspondre à son MAC : sinon on
+      // pourrait réécrire l'entrée du point de contrôle en gardant son MAC.
+      final macAncre = await _signataire.signer(ancre.octetsSignes);
+      if (!egauxTempsConstant(macAncre, ancre.mac)) {
+        return JournalRompu(depuis.sequence, CauseRupture.macInvalide);
       }
-      seqAttendue = depuis.sequence + 1;
-      macPrec = ancre.mac;
-      tsPrec = ancre.horodatage;
+      if (!complet) {
+        // Les annulations antérieures au point de contrôle sont relues
+        // sans revérifier les MAC (lecture seule, peu coûteuse).
+        await for (final e in _stockage.lireDepuis(1)) {
+          if (e.sequence > depuis.sequence) break;
+          _noterAnnulation(e, annulees, annulations);
+        }
+        seqAttendue = depuis.sequence + 1;
+        macPrec = ancre.mac;
+        tsPrec = ancre.horodatage;
+      }
     }
 
     await for (final e in _stockage.lireDepuis(seqAttendue)) {

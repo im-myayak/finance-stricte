@@ -29,6 +29,8 @@ abstract final class Ev {
   static const deblocageAccorde = 'deblocage_accorde';
   static const periodeCloturee = 'periode_cloturee';
   static const confianceDesignee = 'personne_de_confiance_designee';
+  static const pinReinitialise = 'pin_reinitialise';
+  static const sauvegardeRestauree = 'sauvegarde_restauree';
 
   /// Opérations annulables (Q8). Les autres se corrigent par une nouvelle
   /// commande (ex. modifier un plafond), jamais par une annulation.

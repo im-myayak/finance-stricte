@@ -50,6 +50,10 @@ final class MoteurRegles {
   });
 
   static const String cleTrimestreUrgence = 'urgence.dernier_trimestre';
+
+  /// Point de contrôle signé du journal, hors de la base (ADR 0007) : un
+  /// journal plus court est déclaré tronqué au démarrage.
+  static const String clePointDeControle = 'journal.point_de_controle';
   static String cleDernierPas(String contact) =>
       'confiance.dernier_pas.$contact';
 
@@ -66,8 +70,15 @@ final class MoteurRegles {
 
   /// Vérifie le journal, reconstruit la projection et clôt les périodes
   /// échues. Lève [JournalCorrompu] si la chaîne est rompue.
+  ///
+  /// Le journal est revérifié en entier (il est de toute façon relu pour
+  /// reconstruire la projection) et doit contenir le point de contrôle
+  /// mémorisé hors de la base ([depuis] par défaut) : sinon il est tronqué.
   Future<void> ouvrir({PointDeControle? depuis}) => _enFile(() async {
-    await _registre.ouvrir(depuis: depuis);
+    await _registre.ouvrir(
+      depuis: depuis ?? await _pointDeControleStocke(),
+      complet: true,
+    );
     final etat = EtatFinances();
     await for (final e in _registre.lireTout()) {
       etat.appliquer(e);
@@ -119,7 +130,22 @@ final class MoteurRegles {
   ) async {
     final entrees = await _registre.inscrire(operations, instant);
     entrees.forEach(_etat.appliquer);
+    final pdc = await _registre.pointDeControle();
+    await _stockage.ecrire(clePointDeControle, pdc.serialiser());
     return entrees;
+  }
+
+  Future<PointDeControle?> _pointDeControleStocke() async {
+    final brut = await _stockage.lire(clePointDeControle);
+    if (brut == null) return null;
+    final pdc = PointDeControle.deserialiser(brut);
+    if (pdc == null) {
+      // Valeur illisible : altération du stockage sécurisé.
+      throw const JournalCorrompu(
+        JournalRompu(0, CauseRupture.pointDeControleInvalide),
+      );
+    }
+    return pdc;
   }
 
   Future<void> _cloturer(DateTime instant) async {
@@ -147,6 +173,12 @@ final class MoteurRegles {
         if (contact is String) {
           await _stockage.ecrire(cleDernierPas(contact), '${d['pas']}');
         }
+      }
+      if (e.type == Ev.pinReinitialise) {
+        await _stockage.ecrire(
+          cleDernierPas(d['contact']! as String),
+          '${d['pas']}',
+        );
       }
       if (e.type == Ev.confianceDesignee) {
         await _stockage.ecrire(
@@ -177,6 +209,7 @@ final class MoteurRegles {
     final codeActive = switch ((commande, deblocage)) {
       (_, DeblocageConfiance(:final code)) => code,
       (RemplacerPersonneDeConfiance(:final codeAncienne), _) => codeAncienne,
+      (ReinitialiserPin(:final code), _) => code,
       _ => null,
     };
     final (idNouvelle, codeNouvelle) = switch (commande) {

@@ -303,6 +303,47 @@ void main() {
         CauseRupture.chainageRompu,
       );
     });
+    test(
+      "contenu de l'ancre réécrit en gardant son MAC → MAC invalide",
+      () async {
+        final (r, s) = await _registre();
+        await _inscrire(r, 3);
+        final pdc = await r.pointDeControle();
+        s.brut[2] = _copie(s.brut[2], donnees: {'montant': 1});
+        final r2 = RegistreJournal(s, SignataireHmacSha256(_cle));
+        expect(
+          ((await r2.verifier(depuis: pdc)) as JournalRompu).cause,
+          CauseRupture.macInvalide,
+        );
+      },
+    );
+
+    test('vérification complète : entrée ancienne altérée détectée', () async {
+      final (r, s) = await _registre();
+      await _inscrire(r, 4);
+      final pdc = await r.pointDeControle();
+      s.brut[0] = _copie(s.brut[0], donnees: {'montant': 1});
+      final r2 = RegistreJournal(s, SignataireHmacSha256(_cle));
+      expect(
+        await r2.verifier(depuis: pdc),
+        isA<JournalIntegre>(),
+        reason: 'mode incrémental : seule la fin est revérifiée',
+      );
+      final r3 = RegistreJournal(s, SignataireHmacSha256(_cle));
+      final res = await r3.verifier(depuis: pdc, complet: true);
+      expect((res as JournalRompu).cause, CauseRupture.macInvalide);
+      expect(res.sequence, 1);
+    });
+
+    test('vérification complète avec point de contrôle intègre', () async {
+      final (r, s) = await _registre();
+      await _inscrire(r, 3);
+      final pdc = await r.pointDeControle();
+      await _inscrire(r, 1, a: _t0.add(const Duration(hours: 1)));
+      final r2 = RegistreJournal(s, SignataireHmacSha256(_cle));
+      await r2.ouvrir(depuis: pdc, complet: true);
+      expect(r2.derniereSequence, 4);
+    });
   });
 
   group('Registre : annulations (R5)', () {

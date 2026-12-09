@@ -200,6 +200,7 @@ final class Decideur {
 
   _Plan _preparer(Commande c, Contexte ctx) {
     if (c is Configurer) return _configurer(c, ctx);
+    if (c is ConsignerRestauration) return _consignerRestauration(c);
     if (!etat.configure) _refuser(CodeRefus.configurationAbsente);
     return switch (c) {
       Configurer() => throw StateError('traité plus haut'),
@@ -236,6 +237,8 @@ final class Decideur {
       Annuler() => _annuler(c, ctx),
       DesignerPersonneDeConfiance() => _designer(c, ctx),
       RemplacerPersonneDeConfiance() => _remplacer(c, ctx),
+      ReinitialiserPin() => _reinitialiserPin(ctx),
+      ConsignerRestauration() => throw StateError('traité plus haut'),
     };
   }
 
@@ -871,6 +874,34 @@ final class Decideur {
     ], ctx);
     donnees['effet'] = ctx.aujourdhui.ajouterJours(30).iso;
     return _Plan((_) => [accord, _op(Ev.confianceDesignee, donnees)]);
+  }
+
+  // ----- Accès (Q16) et sauvegarde -----
+
+  /// Q16 : le code de la personne de confiance active autorise un nouveau
+  /// PIN. Pas de contrôle d'horloge : le code TOTP atteste lui-même l'heure,
+  /// et bloquer ici enfermerait l'utilisateur hors de l'app.
+  _Plan _reinitialiserPin(Contexte ctx) {
+    final active = etat.personneActive(ctx.aujourdhui);
+    if (active == null) _refuser(CodeRefus.aucunePersonneDeConfiance);
+    final pas = _pasValide(active.id, ctx.pasConfiance, ctx);
+    return _Plan(
+      (_) => [
+        _op(Ev.pinReinitialise, {'contact': active.id, 'pas': pas}),
+      ],
+    );
+  }
+
+  _Plan _consignerRestauration(ConsignerRestauration c) {
+    if (c.derniereSequence < 0) _refuser(CodeRefus.operationInconnue);
+    return _Plan(
+      (_) => [
+        _op(Ev.sauvegardeRestauree, {
+          'sauvegarde_du_us': c.sauvegardeDu.toUtc().microsecondsSinceEpoch,
+          'derniere_sequence': c.derniereSequence,
+        }),
+      ],
+    );
   }
 
   // -------------------------------------------------------------------

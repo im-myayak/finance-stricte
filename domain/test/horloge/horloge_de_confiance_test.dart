@@ -103,4 +103,16 @@ void main() {
       },
     );
   });
+
+  group('instantMinimal (attentes d’accès)', () {
+    test('rend l’heure courante quand elle avance', () async {
+      expect(await h.instantMinimal(), sys.t.toUtc());
+    });
+
+    test('heure reculée : rend la plus grande date vue, sans lever', () async {
+      final avant = await h.maintenant();
+      sys.t = sys.t.subtract(const Duration(days: 2));
+      expect(await h.instantMinimal(), avant);
+    });
+  });
 }
