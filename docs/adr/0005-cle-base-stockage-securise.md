@@ -18,7 +18,9 @@ Le CDC : « la clé de la base ne quitte jamais le coffre du téléphone »
     le stockage à la moindre erreur de lecture, donc la clé, donc les données ;
   - iOS : `first_unlock_this_device`, `synchronizable: false` (ni iCloud, ni
     restauration sur un autre appareil).
-- Android : `android:allowBackup="false"` dans le manifeste. La sauvegarde
+- Android : `android:allowBackup="false"` et `dataExtractionRules` qui
+  exclut tout (Android 12+ ignore `allowBackup` pour le transfert d'appareil
+  à appareil). La sauvegarde
   passera par l'export chiffré du lot 3, pas par la sauvegarde système.
 - Riverpod 3 réessaie par défaut un provider en erreur ; c'est désactivé pour
   `baseFinanceProvider` : une clé refusée ne se corrige pas en réessayant.
