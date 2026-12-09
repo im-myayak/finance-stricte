@@ -90,9 +90,9 @@ void main() {
     await base.close();
   });
 
-  test('version de schéma 1', () {
+  test('version de schéma 2 (journal)', () {
     final base = BaseFinance(ouvrirBaseChiffree(fichier, cle));
-    expect(base.schemaVersion, 1);
+    expect(base.schemaVersion, 2);
     return base.close();
   });
 
