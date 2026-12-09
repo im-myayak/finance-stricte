@@ -11,6 +11,9 @@ import 'modele.dart';
 final class EtatFinances {
   int? jourDePaie;
 
+  /// Nouveau jour de paie, appliqué à la prochaine clôture.
+  int? jourDePaieAVenir;
+
   /// Historique du minimum d'épargne (Q3 bis) : (effet, pourcentage).
   final List<(Jour, int)> minimumsEpargne = [];
   String? coffreFinDePeriode;
@@ -140,6 +143,9 @@ final class EtatFinances {
         final j = _j(d, 'jour');
         minimumsEpargne.add((j, _i(d, 'minimum_epargne_pct')));
         periodeOuverte = periodeDe(j);
+      case Ev.jourDePaieModifie:
+        final nouveau = _i(d, 'jour_de_paie');
+        jourDePaieAVenir = nouveau == jourDePaie ? null : nouveau;
       case Ev.minimumEpargne:
         minimumsEpargne.add((_j(d, 'effet'), _i(d, 'pourcentage')));
       case Ev.coffreFinDePeriode:
@@ -360,7 +366,14 @@ final class EtatFinances {
     final suivante = _j(d, 'suivante');
     final report = _g(d, 'report');
     if (!report.estNul) _ajouterDisponible(suivante.iso, report);
-    periodeOuverte = periodeDe(suivante);
+    final jour = (d['jour_de_paie'] as int?) ?? jourDePaie!;
+    if (jour == jourDePaie) {
+      periodeOuverte = periodeDe(suivante);
+    } else {
+      jourDePaie = jour;
+      periodeOuverte = PeriodeDePaie.transition(suivante, jour);
+    }
+    jourDePaieAVenir = null;
   }
 
   static String _s(Map<String, Object?> d, String k) => d[k]! as String;

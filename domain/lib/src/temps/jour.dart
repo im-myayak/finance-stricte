@@ -88,6 +88,24 @@ final class PeriodeDePaie {
     return PeriodeDePaie._(debut, fin, jourDePaie);
   }
 
+  /// Période de transition après un changement du jour de paie : commence à
+  /// la fin de l'ancienne période et finit au nouveau jour de paie, au moins
+  /// 15 jours plus tard. Une période ne peut donc pas être raccourcie pour
+  /// remettre les plafonds à zéro.
+  factory PeriodeDePaie.transition(Jour debut, int nouveauJour) {
+    if (nouveauJour < 1 || nouveauJour > 31) {
+      throw ArgumentError.value(nouveauJour, 'nouveauJour', 'entre 1 et 31');
+    }
+    final minimum = debut.ajouterJours(15);
+    var mois = debut.mois;
+    var fin = Jour.borne(debut.annee, mois, nouveauJour);
+    while (fin < minimum) {
+      mois++;
+      fin = Jour.borne(debut.annee, mois, nouveauJour);
+    }
+    return PeriodeDePaie._(debut, fin, nouveauJour);
+  }
+
   /// Premier jour inclus.
   final Jour debut;
 

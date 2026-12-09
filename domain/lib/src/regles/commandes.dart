@@ -15,6 +15,13 @@ final class Configurer extends Commande {
   final int minimumEpargnePct;
 }
 
+/// Changement du jour de paie : sans approbation, effet à la fin de la
+/// période en cours (la période en cours n'est jamais raccourcie).
+final class ModifierJourDePaie extends Commande {
+  const ModifierJourDePaie(this.jourDePaie);
+  final int jourDePaie;
+}
+
 final class ChoisirCoffreFinDePeriode extends Commande {
   const ChoisirCoffreFinDePeriode(this.coffre);
   final String coffre;

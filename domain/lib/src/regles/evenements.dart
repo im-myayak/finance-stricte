@@ -6,6 +6,7 @@
 /// ne recalcule rien, même si les règles évoluent.
 abstract final class Ev {
   static const configuration = 'configuration_initialisee';
+  static const jourDePaieModifie = 'jour_de_paie_modifie';
   static const minimumEpargne = 'minimum_epargne_modifie';
   static const coffreFinDePeriode = 'coffre_fin_de_periode_choisi';
   static const compteOuvert = 'compte_ouvert';

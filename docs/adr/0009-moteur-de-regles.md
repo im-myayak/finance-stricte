@@ -1,6 +1,6 @@
 # 0009 — Moteur de règles R1–R4
 
-Date : 2026-12-09 · Statut : proposée (interprétations à valider par Yaya)
+Date : 2026-12-09 · Statut : acceptée
 
 ## Décision
 - **Event sourcing** : l'interface envoie une `Commande` ; `Decideur` (fonction
@@ -40,9 +40,13 @@ Date : 2026-12-09 · Statut : proposée (interprétations à valider par Yaya)
 4. Seule la période ouverte accepte des opérations ; une date dans une période
    clôturée est refusée.
 5. Baisse du minimum d'épargne : effet à la période suivante ; jamais sous 1 %.
-
-## Interprétations à confirmer
 6. Arrêt d'un engagement : effet à la période suivante.
 7. Annulation d'un revenu : seulement le dernier, si ses réserves et parts de
    coffre n'ont pas été consommées.
-8. Le jour de paie est fixé à la configuration et ne change plus.
+8. Jour de paie modifiable dans la configuration, sans approbation. Garde-fou
+   (proposé) : effet à la fin de la période en cours, puis une période de
+   transition d'au moins 15 jours jusqu'au nouveau jour de paie. La période en
+   cours n'est jamais raccourcie, sinon un changement remettrait les plafonds
+   à zéro (contournement de R2).
+9. Horloge : écart toléré avec l'heure réseau 10 min, recul toléré 5 s
+   (valeurs à injecter au branchement de `HorlogeDeConfiance`, lot 3/4).

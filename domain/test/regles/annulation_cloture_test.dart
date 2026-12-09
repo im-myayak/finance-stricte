@@ -303,6 +303,36 @@ void main() {
     });
   });
 
+  group('Jour de paie modifiable sans approbation (point 8)', () {
+    test('effet à la fin de la période en cours, puis transition', () async {
+      await b.salaire(5000000);
+      await b.ok(const ModifierJourDePaie(10));
+      // La période en cours n'est pas raccourcie : plafond toujours consommé.
+      await b.ok(b.depense(900000));
+      await b.bloque(b.depense(200000, id: 'd2'));
+      expect(b.etat.periodeOuverte!.fin, Jour(2026, 12, 25));
+      b.allerAu(Jour(2026, 12, 25));
+      await b.ok(const RenommerCompte('cash', 'x'));
+      expect(b.etat.jourDePaie, 10);
+      expect(b.etat.periodeOuverte!.debut, Jour(2026, 12, 25));
+      expect(b.etat.periodeOuverte!.fin, Jour(2027, 1, 10));
+      b.allerAu(Jour(2027, 1, 10));
+      await b.ok(const RenommerCompte('cash', 'y'));
+      expect(b.etat.periodeOuverte!.fin, Jour(2027, 2, 10));
+      await b.verifierRejeu();
+    });
+
+    test(
+      'revenir au jour actuel annule le changement ; jour invalide',
+      () async {
+        await b.ok(const ModifierJourDePaie(10));
+        await b.ok(const ModifierJourDePaie(25));
+        expect(b.etat.jourDePaieAVenir, isNull);
+        await b.refus(const ModifierJourDePaie(32), CodeRefus.jourInvalide);
+      },
+    );
+  });
+
   group('Configuration et comptes', () {
     test('configuration unique, valeurs bornées', () async {
       await b.refus(

@@ -137,6 +137,7 @@ final class Decideur {
       'montant_verse': verse.valeur,
       'report': report.valeur,
       'arrieres': arrieres,
+      'jour_de_paie': etat.jourDePaieAVenir ?? etat.jourDePaie,
     });
   }
 
@@ -202,6 +203,7 @@ final class Decideur {
     if (!etat.configure) _refuser(CodeRefus.configurationAbsente);
     return switch (c) {
       Configurer() => throw StateError('traité plus haut'),
+      ModifierJourDePaie() => _modifierJourDePaie(c),
       ChoisirCoffreFinDePeriode() => _choisirCoffreFin(c),
       ModifierMinimumEpargne() => _modifierMinimum(c, ctx),
       OuvrirCompte() => _ouvrirCompte(c),
@@ -270,6 +272,18 @@ final class Decideur {
   /// la règle depuis un réglage.
   static void _pourcentageMinimum(int p) {
     if (p < 1 || p > 100) _refuser(CodeRefus.pourcentageInvalide);
+  }
+
+  _Plan _modifierJourDePaie(ModifierJourDePaie c) {
+    if (c.jourDePaie < 1 || c.jourDePaie > 31) _refuser(CodeRefus.jourInvalide);
+    return _Plan(
+      (_) => [
+        _op(Ev.jourDePaieModifie, {
+          'jour_de_paie': c.jourDePaie,
+          'effet': etat.periodeOuverte!.fin.iso,
+        }),
+      ],
+    );
   }
 
   _Plan _choisirCoffreFin(ChoisirCoffreFinDePeriode c) {
@@ -790,11 +804,7 @@ final class Decideur {
           if (k.solde < m) _refuser(CodeRefus.annulationImpossible);
           besoins.add(RetraitCoffre(id, m, k.solde));
         }
-        _disponibleSuffisant(
-          etat.periodeDe(Jour.iso(periode)),
-          g('disponible'),
-          besoins,
-        );
+        _disponibleSuffisant(etat.periodeOuverte!, g('disponible'), besoins);
     }
     return _Plan(
       (_) => [

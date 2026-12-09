@@ -84,4 +84,30 @@ void main() {
       );
     });
   });
+
+  group('PeriodeDePaie.transition (changement du jour de paie)', () {
+    test('finit au nouveau jour de paie', () {
+      final p = PeriodeDePaie.transition(Jour(2026, 12, 25), 10);
+      expect(p.debut, Jour(2026, 12, 25));
+      expect(p.fin, Jour(2027, 1, 10));
+      expect(p.suivante.debut, Jour(2027, 1, 10));
+      expect(p.suivante.fin, Jour(2027, 2, 10));
+    });
+
+    test('jamais moins de 15 jours', () {
+      final p = PeriodeDePaie.transition(Jour(2026, 12, 25), 26);
+      expect(p.fin, Jour(2027, 1, 26));
+      expect(
+        PeriodeDePaie.transition(Jour(2026, 12, 25), 5).fin,
+        Jour(2027, 2, 5),
+      );
+    });
+
+    test('jour invalide', () {
+      expect(
+        () => PeriodeDePaie.transition(Jour(2026, 12, 25), 0),
+        throwsArgumentError,
+      );
+    });
+  });
 }
