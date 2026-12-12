@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seul usage réseau : l'heure HTTPS (Q19, ADR 0011). Pas de clair, et
+     seules les autorités du système sont acceptées (pas celles ajoutées
+     par l'utilisateur, qui permettraient d'intercepter et fausser l'heure). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

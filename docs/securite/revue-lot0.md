@@ -10,9 +10,9 @@ Périmètre : PR 1 (workspace, `Gnf`, base chiffrée, clé, CI).
 | 1 | Moyenne | STORAGE | Android 12+ : `allowBackup="false"` n'empêche pas le **transfert d'appareil à appareil**. La base (chiffrée) pouvait être copiée. | Corrigé : `data_extraction_rules.xml` exclut tout (cloud et transfert), testé. |
 | 2 | Moyenne | CODE (chaîne d'approvisionnement) | Actions GitHub référencées par tag (`@v7`), modifiables par leur auteur. | Corrigé : épinglées par SHA, contrôle en CI. |
 | 3 | Faible | CODE | `actions/checkout` laissait le jeton GitHub dans `.git/config` pour les étapes suivantes. | Corrigé : `persist-credentials: false`. |
-| 4 | Faible | STORAGE | iOS : le fichier de base est inclus dans la sauvegarde iCloud/iTunes. Il est chiffré et la clé reste sur l'appareil (`this_device`), donc illisible ailleurs, mais rien ne justifie de l'exporter. | Ouvert : exclure du backup (`NSURLIsExcludedFromBackupKey`) au lot 3 avec la sauvegarde chiffrée. |
+| 4 | Faible | STORAGE | iOS : le fichier de base est inclus dans la sauvegarde iCloud/iTunes. Il est chiffré et la clé reste sur l'appareil (`this_device`), donc illisible ailleurs, mais rien ne justifie de l'exporter. | Corrigé au lot 3 : `isExcludedFromBackup` posé à chaque ouverture (voir revue-lot3.md). |
 | 5 | Faible | CRYPTO | La clé circule en `String` vers l'isolat Drift et reste en mémoire le temps de la session (les `String` Dart ne s'effacent pas). | Accepté : limite de la plateforme ; la base reste ouverte de toute façon. |
-| 6 | Info | PLATFORM | Pas encore de `FLAG_SECURE` (captures d'écran, aperçu dans les apps récentes). | Prévu lot 6. |
+| 6 | Info | PLATFORM | Pas encore de `FLAG_SECURE` (captures d'écran, aperçu dans les apps récentes). | Corrigé au lot 3. |
 | 7 | Info | RESILIENCE | Pas d'obfuscation (`--obfuscate --split-debug-info`) ni de détection root/jailbreak (Q21). | Prévu lot 6. |
 
 ## Points vérifiés sans constat
