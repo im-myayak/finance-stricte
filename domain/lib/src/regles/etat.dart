@@ -311,10 +311,19 @@ final class EtatFinances {
 
   void _depense(Map<String, Object?> d, int signe) {
     final m = _signe(_g(d, 'montant'), signe);
+    final frais = _signe(_g(d, 'frais'), signe);
     final periode = _s(d, 'periode');
-    comptes[_s(d, 'compte')]!.solde -= m;
+    comptes[_s(d, 'compte')]!.solde -= m + frais;
     final cat = d['categorie'];
     if (cat is String) _ajouter(depensesCategorie, '$cat|$periode', m);
+    if (!frais.estNul) {
+      _ajouter(
+        depensesCategorie,
+        '${_s(d, 'categorie_frais')}|$periode',
+        frais,
+      );
+      _ajouterDisponible(periode, -frais);
+    }
     _ajouterDisponible(periode, -_signe(_g(d, 'part_disponible'), signe));
     final partReserve = _signe(_g(d, 'part_reserve'), signe);
     switch (d['lien']) {

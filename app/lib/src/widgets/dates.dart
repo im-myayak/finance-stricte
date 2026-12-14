@@ -22,3 +22,18 @@ String formaterDateHeure(DateTime t) {
 
 /// « 2026-12-09 », pour les noms de fichier.
 String dateIso(DateTime t) => t.toUtc().toIso8601String().substring(0, 10);
+
+const moisCourt = [
+  'janv.',
+  'févr.',
+  'mars',
+  'avr.',
+  'mai',
+  'juin',
+  'juil.',
+  'août',
+  'sept.',
+  'oct.',
+  'nov.',
+  'déc.',
+];

@@ -20,6 +20,7 @@ dependencies:
   local_auth: ^3.0.2
   material_ui: ^1.1.0
   path_provider: ^2.1.6
+  qr: ^4.0.1
   web: ^1.1.1
 
 dev_dependencies:

@@ -127,3 +127,20 @@ final class PersonneDeConfiance {
   final String nom;
   final Jour effet;
 }
+
+/// US-06 : versement mensuel qui atteint [objectif] à [echeance], en partant
+/// de [deja]. Nombre de mois entiers entre [depuis] et [echeance] (au moins
+/// un), arrondi vers le haut : l'objectif n'est jamais manqué d'un franc.
+Gnf versementMensuelCalcule({
+  required Gnf objectif,
+  required Jour depuis,
+  required Jour echeance,
+  Gnf deja = Gnf.zero,
+}) {
+  final reste = objectif - deja;
+  if (!reste.estPositif) return Gnf.zero;
+  var mois = (echeance.annee - depuis.annee) * 12 + echeance.mois - depuis.mois;
+  if (echeance.jour < depuis.jour) mois--;
+  if (mois < 1) mois = 1;
+  return Gnf((reste.valeur + mois - 1) ~/ mois);
+}
