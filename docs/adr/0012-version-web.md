@@ -1,6 +1,6 @@
 # 0012 — Version web (navigateur, GitHub Pages)
 
-Date : 2026-12-14 · Statut : proposée (deux points attendent Yaya, voir
+Date : 2026-12-14 · Statut : proposée (un point attend Yaya, voir
 « Écarts au CDC »)
 
 ## Contexte
@@ -63,7 +63,7 @@ GitHub Pages ne sert que des fichiers statiques et ne pose aucun en-tête
 - Écran masqué et verrouillage 60 s : `visibilitychange` → cycle de vie
   Flutter, même code. Pas d'équivalent à `FLAG_SECURE` (captures possibles).
 
-### Règle R4 sur le web : voie d'urgence fermée (recommandée, en attente)
+### Règle R4 sur le web : voie d'urgence fermée (validé par Yaya, 2026-12-14)
 - Rien n'empêche, dans un navigateur, de copier les données du site puis de
   les remettre (retour en arrière) : le quota d'urgence (Q9) et sa copie
   hors base (Q17) seraient remis à zéro. Sur téléphone, le Keystore l'empêche.
@@ -91,8 +91,8 @@ GitHub Pages ne sert que des fichiers statiques et ne pose aucun en-tête
   `main` ; job `web` dans la CI des PR.
 
 ## Écarts au CDC (à valider par Yaya)
-1. **R4 / Q9 / Q17** : urgence fermée sur le web (recommandé), ou ouverte
-   avec la limite documentée.
+1. **R4 / Q9 / Q17** : urgence fermée sur le web. **Validé par Yaya le
+   2026-12-14.**
 2. **Q20** : ChaCha20-Poly1305 au lieu de SQLCipher sur le web (même niveau,
    bases jamais échangées : la sauvegarde a son propre format AES-GCM), ou
    compiler notre propre `sqlite3mc.wasm` avec SQLCipher.
