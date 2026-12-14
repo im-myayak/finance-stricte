@@ -60,4 +60,23 @@ void main() {
       expect(await h.heureReseau(), isNull);
     });
   });
+
+  group('date HTTP (web, sans dart:io)', () {
+    test('IMF-fixdate', () {
+      expect(
+        lireDateHttp('Sun, 06 Nov 1994 08:49:37 GMT'),
+        DateTime.utc(1994, 11, 6, 8, 49, 37),
+      );
+      expect(
+        lireDateHttp(HttpDate.format(DateTime.utc(2026, 12, 9, 10, 30, 15))),
+        DateTime.utc(2026, 12, 9, 10, 30, 15),
+      );
+    });
+
+    test('format inconnu ou mois faux : null', () {
+      expect(lireDateHttp('Sunday, 06-Nov-94 08:49:37 GMT'), isNull);
+      expect(lireDateHttp('Sun, 06 Xyz 1994 08:49:37 GMT'), isNull);
+      expect(lireDateHttp(''), isNull);
+    });
+  });
 }

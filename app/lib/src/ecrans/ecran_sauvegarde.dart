@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../fournisseurs.dart';
 import '../widgets/dates.dart';
 import 'ecran_restauration.dart';
+import '../widgets/mise_en_page.dart';
 
 /// Sauvegarde chiffrée (US-10) : export protégé par mot de passe.
 class EcranSauvegarde extends ConsumerStatefulWidget {
@@ -70,7 +71,7 @@ class _EcranSauvegardeState extends ConsumerState<EcranSauvegarde> {
       _dire(
         ok
             ? 'Sauvegarde enregistrée le ${formaterDateHeure(maintenant)}. '
-                  'Gardez-la hors du téléphone et retenez le mot de passe : '
+                  'Gardez-la hors de cet appareil et retenez le mot de passe : '
                   'sans lui, elle est illisible.'
             : 'Enregistrement annulé.',
       );
@@ -85,58 +86,61 @@ class _EcranSauvegardeState extends ConsumerState<EcranSauvegarde> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Sauvegarde')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const Text(
-            'La sauvegarde contient tout votre journal, chiffré par un mot '
-            'de passe que vous choisissez. Personne ne peut le retrouver '
-            'pour vous.',
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _mdp,
-            obscureText: true,
-            autocorrect: false,
-            enableSuggestions: false,
-            decoration: const InputDecoration(
-              labelText: 'Mot de passe',
-              helperText: 'Au moins $longueurMinimaleMotDePasse caractères',
+      body: ColonneLecture(
+        largeurMax: LargeurContenu.formulaire,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Text(
+              'La sauvegarde contient tout votre journal, chiffré par un mot '
+              'de passe que vous choisissez. Personne ne peut le retrouver '
+              'pour vous.',
             ),
-          ),
-          TextField(
-            controller: _confirmation,
-            obscureText: true,
-            autocorrect: false,
-            enableSuggestions: false,
-            decoration: const InputDecoration(labelText: 'Confirmation'),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _occupe ? null : _exporter,
-            child: const Text('Créer la sauvegarde'),
-          ),
-          if (_occupe) const LinearProgressIndicator(),
-          if (_message != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                _message!,
-                style: _erreur
-                    ? TextStyle(color: Theme.of(context).colorScheme.error)
-                    : null,
+            const SizedBox(height: 12),
+            TextField(
+              controller: _mdp,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: const InputDecoration(
+                labelText: 'Mot de passe',
+                helperText: 'Au moins $longueurMinimaleMotDePasse caractères',
               ),
             ),
-          const Divider(height: 48),
-          OutlinedButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const EcranRestauration(),
-              ),
+            TextField(
+              controller: _confirmation,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: const InputDecoration(labelText: 'Confirmation'),
             ),
-            child: const Text('Restaurer une sauvegarde'),
-          ),
-        ],
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _occupe ? null : _exporter,
+              child: const Text('Créer la sauvegarde'),
+            ),
+            if (_occupe) const LinearProgressIndicator(),
+            if (_message != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  _message!,
+                  style: _erreur
+                      ? TextStyle(color: Theme.of(context).colorScheme.error)
+                      : null,
+                ),
+              ),
+            const Divider(height: 48),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EcranRestauration(),
+                ),
+              ),
+              child: const Text('Restaurer une sauvegarde'),
+            ),
+          ],
+        ),
       ),
     );
   }

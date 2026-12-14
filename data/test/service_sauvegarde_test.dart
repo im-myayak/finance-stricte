@@ -116,7 +116,7 @@ void main() {
       coffre.valeurs[MoteurRegles.clePointDeControle] = 'ancien';
       await service.restaurer(
         s,
-        fichierBase: fichier,
+        emplacement: EmplacementFichier(fichier),
         cleBase: cleBase,
         coffre: coffre,
       );
@@ -214,7 +214,7 @@ void main() {
       // Téléphone B : coffre vide, autre clé de base.
       await service.restaurer(
         s,
-        fichierBase: fichier,
+        emplacement: EmplacementFichier(fichier),
         cleBase: cleBase,
         coffre: coffre,
       );
@@ -251,7 +251,7 @@ void main() {
         final s = await service.lire(await exporter(await journalDe(2)), mdp);
         await service.restaurer(
           s,
-          fichierBase: fichier,
+          emplacement: EmplacementFichier(fichier),
           cleBase: cleBase,
           coffre: coffre,
         );
@@ -275,7 +275,7 @@ void main() {
       final s = await service.lire(await exporter(await journalDe(1)), mdp);
       await service.restaurer(
         s,
-        fichierBase: fichier,
+        emplacement: EmplacementFichier(fichier),
         cleBase: cleBase,
         coffre: coffre,
       );
@@ -293,7 +293,7 @@ void main() {
         final tmp = File('${fichier.path}.restauration');
         await service.restaurer(
           s,
-          fichierBase: tmp,
+          emplacement: EmplacementFichier(tmp),
           cleBase: cleBase,
           coffre: CoffreMemoire(),
         );
@@ -303,7 +303,7 @@ void main() {
           ..[ServiceSauvegarde.pdcEnAttente] = s.pointDeControle!.serialiser();
 
         await ServiceSauvegarde.finaliserRestauration(
-          fichierBase: fichier,
+          emplacement: EmplacementFichier(fichier),
           coffre: coffre,
         );
         expect(tmp.existsSync(), isFalse);
@@ -325,7 +325,7 @@ void main() {
       final tmp = File('${fichier.path}.restauration')..writeAsStringSync('x');
       fichier.writeAsStringSync('base actuelle');
       await ServiceSauvegarde.finaliserRestauration(
-        fichierBase: fichier,
+        emplacement: EmplacementFichier(fichier),
         coffre: coffre,
       );
       expect(tmp.existsSync(), isFalse);
@@ -338,7 +338,7 @@ void main() {
         ..[ServiceSauvegarde.pdcEnAttente] = '';
       await expectLater(
         ServiceSauvegarde.finaliserRestauration(
-          fichierBase: fichier,
+          emplacement: EmplacementFichier(fichier),
           coffre: coffre,
         ),
         throwsA(isA<CleJournalCorrompue>()),

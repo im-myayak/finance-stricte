@@ -1,19 +1,17 @@
-import 'dart:io';
-
 import 'package:finance_data/finance_data.dart';
 import 'package:finance_domain/finance_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 
-import 'coffre_cles_securise.dart';
-import 'plateforme/coffre_biometrique.dart';
+import 'plateforme/cablage.dart' as plateforme;
 import 'plateforme/fichiers.dart';
 import 'plateforme/securite_plateforme.dart';
 
-final coffreClesProvider = Provider<CoffreCles>((ref) => CoffreClesSecurise());
+final coffreClesProvider = Provider<CoffreCles>(
+  (ref) => plateforme.creerCoffreCles(),
+);
 
 final coffreBiometriqueProvider = Provider<CoffreBiometrique>(
-  (ref) => CoffreBiometriquePlateforme(),
+  (ref) => plateforme.creerCoffreBiometrique(),
 );
 
 final securitePlateformeProvider = Provider<SecuritePlateforme>(
@@ -32,7 +30,9 @@ final heureSystemeProvider = Provider<HeureSysteme>(
   (ref) => const HeureSystemeLocale(),
 );
 
-final heureReseauProvider = Provider<HeureReseau>((ref) => HeureReseauHttps());
+final heureReseauProvider = Provider<HeureReseau>(
+  (ref) => plateforme.creerHeureReseau(),
+);
 
 /// Horloge de confiance : 10 min d'écart réseau, 5 s de recul (validé par
 /// Yaya, ADR 0009 point 9).
@@ -59,11 +59,16 @@ final serviceSauvegardeProvider = Provider<ServiceSauvegarde>(
   (ref) => ServiceSauvegarde(),
 );
 
-/// Fichier de la base chiffrée.
-final fichierBaseProvider = FutureProvider<File>((ref) async {
-  final dossier = await getApplicationSupportDirectory();
-  return File('${dossier.path}/finance.db');
-});
+/// Emplacement de la base chiffrée : fichier (téléphone) ou IndexedDB
+/// (navigateur, ADR 0012).
+final emplacementBaseProvider = FutureProvider<EmplacementBase>(
+  (ref) => plateforme.creerEmplacementBase(ref.watch(coffreClesProvider)),
+);
+
+/// Faux sur le web (ADR 0012) : seule la personne de confiance débloque.
+final urgenceAutoriseeProvider = Provider<bool>(
+  (ref) => plateforme.urgenceAutorisee,
+);
 
 /// Base chiffrée, ouverte une seule fois pour toute l'application.
 ///
@@ -73,18 +78,20 @@ final baseFinanceProvider = FutureProvider<BaseFinance>(retry: _jamais, (
   ref,
 ) async {
   final coffre = ref.watch(coffreClesProvider);
-  final fichier = await ref.watch(fichierBaseProvider.future);
+  final emplacement = await ref.watch(emplacementBaseProvider.future);
   // Termine une restauration interrompue avant toute ouverture.
   await ServiceSauvegarde.finaliserRestauration(
-    fichierBase: fichier,
+    emplacement: emplacement,
     coffre: coffre,
   );
   final cle = await GestionnaireCleBase(coffre).obtenirOuCreer();
-  final base = BaseFinance(ouvrirBaseChiffree(fichier, cle));
+  final base = BaseFinance(emplacement.ouvrir(cle));
   ref.onDispose(base.close);
   // Force la création du fichier, puis l'exclut de la sauvegarde iCloud.
   await base.customSelect('SELECT 1').get();
-  await ref.read(securitePlateformeProvider).exclureDeLaSauvegarde(fichier);
+  await ref
+      .read(securitePlateformeProvider)
+      .exclureDeLaSauvegarde(emplacement.chemin);
   return base;
 });
 
@@ -103,6 +110,7 @@ final moteurProvider = FutureProvider<MoteurRegles>(retry: _jamais, (
     horloge: ref.watch(horlogeProvider),
     verificateur: VerificateurTotp(coffre),
     stockage: coffre,
+    urgenceAutorisee: ref.watch(urgenceAutoriseeProvider),
   );
   await moteur.ouvrir();
   return moteur;

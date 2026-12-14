@@ -126,3 +126,22 @@ jobs:
       - run: flutter pub get
       - working-directory: app
         run: flutter build apk --debug
+
+  web:
+    name: Build web (WebAssembly)
+    runs-on: ubuntu-latest
+    needs: [analyse]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build (sqlite3mc.wasm vérifié par SHA-256)
+        run: ./tool/construire_web.sh /finance-stricte/
+      - name: Aucune sortie JavaScript (int64 exact, ADR 0012)
+        run: test ! -e app/build/web/main.dart.js

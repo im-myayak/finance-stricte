@@ -1,6 +1,6 @@
 # Finance stricte
 
-Application de gestion financière stricte, Android et iPhone, en français,
+Application de gestion financière stricte, Android, iPhone et web, en français,
 montants en francs guinéens (GNF). Hors-ligne d'abord.
 
 Le cahier des charges et le dossier technique font foi. Règles produit :
@@ -30,6 +30,11 @@ flutter analyze
 # couverture du domaine
 (cd domain && dart run coverage:test_with_coverage)
 dart run tool/verifier_couverture.dart domain/coverage/lcov.info 90
+```
+
+```sh
+# version web (WebAssembly, ADR 0012) dans app/build/web
+tool/construire_web.sh /finance-stricte/
 ```
 
 Flutter 3.50.2 (Dart 3.14).

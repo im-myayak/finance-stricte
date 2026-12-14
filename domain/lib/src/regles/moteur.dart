@@ -47,7 +47,12 @@ final class MoteurRegles {
     required this._horloge,
     required this._verificateur,
     required this._stockage,
+    this.urgenceAutorisee = true,
   });
+
+  /// Faux sur le web (ADR 0012) : voie d'urgence fermée, seule la personne
+  /// de confiance débloque (R4 jamais assoupli).
+  final bool urgenceAutorisee;
 
   static const String cleTrimestreUrgence = 'urgence.dernier_trimestre';
 
@@ -239,6 +244,7 @@ final class MoteurRegles {
       pasNouvelle: pasNouvelle,
       trimestreUrgenceStocke: await _stockage.lire(cleTrimestreUrgence),
       derniersPasStockes: derniersPas,
+      urgenceAutorisee: urgenceAutorisee,
     );
   }
 }

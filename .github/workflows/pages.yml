@@ -1,0 +1,56 @@
+name: Version web (GitHub Pages)
+
+# Publie la version web (ADR 0012) à chaque fusion sur main.
+# Prérequis, une fois : Settings > Pages > Source : « GitHub Actions ».
+# Dépôt privé : GitHub Pages exige un compte GitHub Pro (ou Team).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.50.2
+
+jobs:
+  construire:
+    name: Construire
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build WebAssembly
+        env:
+          DEPOT: ${{ github.event.repository.name }}
+        run: ./tool/construire_web.sh "/$DEPOT/"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: app/build/web
+
+  publier:
+    name: Publier
+    needs: construire
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - id: publication
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

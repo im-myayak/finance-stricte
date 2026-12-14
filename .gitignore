@@ -6,3 +6,6 @@ coverage/
 .vscode/
 *.db
 *.sqlite
+
+# Binaire téléchargé et vérifié par tool/construire_web.sh
+app/web/sqlite3mc.wasm

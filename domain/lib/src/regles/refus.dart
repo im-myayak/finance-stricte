@@ -54,6 +54,9 @@ enum CodeRefus {
   ),
   codeInvalide('Code de la personne de confiance invalide ou déjà utilisé.'),
   quotaUrgenceEpuise('Urgence déjà utilisée ce trimestre.'),
+  urgenceIndisponible(
+    'Pas d’urgence sur la version web : passez par la personne de confiance.',
+  ),
   urgenceInsuffisante(
     'Au-delà de la limite d’une urgence : passez par la personne de confiance.',
   );

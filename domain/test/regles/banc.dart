@@ -26,23 +26,36 @@ String _secretHex(String contact) =>
     4;
 
 final class Banc {
-  Banc._(this.sys, this.reseau, this.stockage, this.journal);
+  Banc._(
+    this.sys,
+    this.reseau,
+    this.stockage,
+    this.journal, {
+    this.urgenceAutorisee = true,
+  });
 
   final SystemeFaux sys;
   final ReseauFaux reseau;
   final StockageSecuriseEnMemoire stockage;
   final StockageJournalEnMemoire journal;
+
+  /// Faux sur le web (ADR 0012) : seule la personne de confiance débloque.
+  final bool urgenceAutorisee;
   late MoteurRegles moteur;
 
   /// 9 décembre 2026, 10 h. Jour de paie : le 25.
   static final DateTime debut = DateTime.utc(2026, 12, 9, 10);
 
-  static Future<Banc> creer({DateTime? le}) async {
+  static Future<Banc> creer({
+    DateTime? le,
+    bool urgenceAutorisee = true,
+  }) async {
     final b = Banc._(
       SystemeFaux(le ?? debut),
       ReseauFaux(),
       StockageSecuriseEnMemoire(),
       StockageJournalEnMemoire(),
+      urgenceAutorisee: urgenceAutorisee,
     );
     await b.rouvrir();
     return b;
@@ -69,6 +82,7 @@ final class Banc {
       ),
       verificateur: VerificateurTotp(stockage),
       stockage: stockage,
+      urgenceAutorisee: urgenceAutorisee,
     );
     await moteur.ouvrir();
   }

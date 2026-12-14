@@ -16,6 +16,7 @@ final class Contexte {
     this.pasNouvelle,
     this.trimestreUrgenceStocke,
     this.derniersPasStockes = const {},
+    this.urgenceAutorisee = true,
   });
 
   /// Instant de l'horloge de confiance, UTC.
@@ -35,6 +36,10 @@ final class Contexte {
   /// de sauvegarde ancienne.
   final String? trimestreUrgenceStocke;
   final Map<String, int> derniersPasStockes;
+
+  /// Faux sur le web (ADR 0012) : sans coffre matériel, le quota d'urgence
+  /// ne survit pas au retour à une ancienne copie des données.
+  final bool urgenceAutorisee;
 
   Jour get aujourdhui => Jour.depuisInstant(instant);
 }
@@ -59,12 +64,14 @@ final class Refusee extends Decision {
 
 /// La commande n'est possible que par un déblocage R4.
 final class DeblocageRequis extends Decision {
-  const DeblocageRequis(this.besoins);
+  const DeblocageRequis(this.besoins, {this.urgenceAutorisee = true});
   final List<Besoin> besoins;
+  final bool urgenceAutorisee;
 
-  /// Vrai si la voie d'urgence suffit pour tous les besoins (Q10). Le quota
-  /// du trimestre est vérifié au moment du déblocage.
-  bool get urgencePossible => besoins.every((b) => b.urgencePossible);
+  /// Vrai si la voie d'urgence est ouverte et suffit pour tous les besoins
+  /// (Q10). Le quota du trimestre est vérifié au moment du déblocage.
+  bool get urgencePossible =>
+      urgenceAutorisee && besoins.every((b) => b.urgencePossible);
 }
 
 /// Préparation d'une commande : les opérations à inscrire, et les besoins de
@@ -92,7 +99,12 @@ final class Decideur {
     try {
       final plan = _preparer(c, ctx);
       if (plan.besoins.isEmpty) return Acceptee(plan.operations(false));
-      if (deblocage == null) return DeblocageRequis(plan.besoins);
+      if (deblocage == null) {
+        return DeblocageRequis(
+          plan.besoins,
+          urgenceAutorisee: ctx.urgenceAutorisee,
+        );
+      }
       final accord = _validerDeblocage(deblocage, plan.besoins, ctx);
       return Acceptee([accord, ...plan.operations(true)]);
     } on _Refus catch (r) {
@@ -178,6 +190,7 @@ final class Decideur {
   }
 
   void _verifierQuotaUrgence(Contexte ctx) {
+    if (!ctx.urgenceAutorisee) _refuser(CodeRefus.urgenceIndisponible);
     final t = ctx.aujourdhui.trimestre;
     if (etat.trimestresUrgence.contains(t) || ctx.trimestreUrgenceStocke == t) {
       _refuser(CodeRefus.quotaUrgenceEpuise);
