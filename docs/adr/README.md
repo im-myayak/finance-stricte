@@ -16,4 +16,4 @@ pas ; on la remplace par une nouvelle qui la cite.
 | [0009](0009-moteur-de-regles.md) | Moteur de règles R1–R4 | Acceptée |
 | [0010](0010-acces-et-sauvegarde.md) | Accès (PIN, biométrie) et sauvegarde chiffrée | Acceptée |
 | [0011](0011-heure-reseau-https.md) | Heure réseau par HTTPS | Acceptée |
-| [0012](0012-version-web.md) | Version web (navigateur, GitHub Pages) | Proposée |
+| [0012](0012-version-web.md) | Version web (navigateur, GitHub Pages) | Acceptée |

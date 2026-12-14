@@ -1,7 +1,6 @@
 # 0012 — Version web (navigateur, GitHub Pages)
 
-Date : 2026-12-14 · Statut : proposée (un point attend Yaya, voir
-« Écarts au CDC »)
+Date : 2026-12-14 · Statut : acceptée (écarts 1 et 2 validés par Yaya)
 
 ## Contexte
 Yaya veut une version web responsive, déployable sur GitHub Pages, en plus
@@ -90,12 +89,12 @@ GitHub Pages ne sert que des fichiers statiques et ne pose aucun en-tête
 - `.github/workflows/pages.yml` : build et publication à chaque fusion sur
   `main` ; job `web` dans la CI des PR.
 
-## Écarts au CDC (à valider par Yaya)
+## Écarts au CDC
 1. **R4 / Q9 / Q17** : urgence fermée sur le web. **Validé par Yaya le
    2026-12-14.**
 2. **Q20** : ChaCha20-Poly1305 au lieu de SQLCipher sur le web (même niveau,
-   bases jamais échangées : la sauvegarde a son propre format AES-GCM), ou
-   compiler notre propre `sqlite3mc.wasm` avec SQLCipher.
+   bases jamais échangées : la sauvegarde a son propre format AES-GCM).
+   **Validé par Yaya le 2026-12-14.**
 3. CDC « la clé ne quitte jamais le coffre du téléphone » : sur le web, la
    clé est non exportable mais utilisable par tout script de l'origine. La
    CSP limite les scripts à ceux de l'app.
