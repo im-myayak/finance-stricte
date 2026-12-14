@@ -73,6 +73,19 @@ final class HorlogeDeConfiance {
     return sys;
   }
 
+  /// Comme [maintenant], sans jamais lever : si l'heure a reculé, rend la
+  /// plus grande date vue (le temps « s'arrête » jusqu'à ce que l'heure
+  /// rattrape). Sert aux attentes qui ne doivent pas expirer en reculant
+  /// l'heure, sans enfermer l'utilisateur hors de l'app.
+  Future<DateTime> instantMinimal() async {
+    try {
+      return await maintenant();
+    } on HorlogeReculee {
+      final brut = await _stockage.lire(cleMaxVue);
+      return DateTime.fromMicrosecondsSinceEpoch(int.parse(brut!), isUtc: true);
+    }
+  }
+
   Future<FiabiliteHorloge> fiabilite() async {
     final reseau = await _reseau.heureReseau();
     if (reseau == null) return FiabiliteHorloge.horsLigne;

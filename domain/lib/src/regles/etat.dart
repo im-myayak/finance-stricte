@@ -238,6 +238,10 @@ final class EtatFinances {
         derniersPas[_s(d, 'id')] = _i(d, 'pas');
         final ancienne = d['contact_ancienne'];
         if (ancienne is String) derniersPas[ancienne] = _i(d, 'pas_ancienne');
+      case Ev.pinReinitialise:
+        derniersPas[_s(d, 'contact')] = _i(d, 'pas');
+      case Ev.sauvegardeRestauree:
+        break; // trace seule, sans effet sur les finances
       case typeAnnulation:
         final seq = _i(d, cleSequenceAnnulee);
         final cible = operations[seq]!;

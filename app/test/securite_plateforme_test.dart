@@ -43,10 +43,35 @@ void main() {
       expect(manifeste, isNot(contains('usesCleartextTraffic="true"')));
     });
 
-    test('pas de permission INTERNET en release', () {
-      // L'app est hors-ligne en V1 ; la vérification d'heure réseau (Q19)
-      // l'ajoutera explicitement, avec une ADR.
-      expect(manifeste, isNot(contains('android.permission.INTERNET')));
+    test('réseau : HTTPS seulement, autorités du système seulement', () {
+      // Seul usage : l'heure réseau (Q19, ADR 0011).
+      expect(manifeste, contains('android.permission.INTERNET'));
+      expect(manifeste, contains('android:usesCleartextTraffic="false"'));
+      expect(
+        manifeste,
+        contains(
+          'android:networkSecurityConfig="@xml/network_security_config"',
+        ),
+      );
+      final config = _lire(
+        'android/app/src/main/res/xml/network_security_config.xml',
+      );
+      expect(config, contains('cleartextTrafficPermitted="false"'));
+      expect(config, contains('<certificates src="system" />'));
+      expect(config, isNot(contains('src="user"')));
+    });
+
+    test('écran masqué et captures interdites (FLAG_SECURE)', () {
+      final activite = _lire(
+        'android/app/src/main/kotlin/com/yaya/financestricte/'
+        'finance_stricte/MainActivity.kt',
+      );
+      expect(activite, contains('WindowManager.LayoutParams.FLAG_SECURE'));
+      expect(activite, contains('FlutterFragmentActivity'));
+    });
+
+    test('biométrie déclarée', () {
+      expect(manifeste, contains('android.permission.USE_BIOMETRIC'));
     });
 
     test('aucune activité exportée hormis le point d’entrée', () {
@@ -73,6 +98,50 @@ void main() {
         contains('KeychainAccessibility.first_unlock_this_device'),
       );
       expect(source, contains('synchronizable: false'));
+    });
+  });
+
+  group('Biométrie liée au Keystore / Keychain', () {
+    final source = _lire('lib/src/plateforme/coffre_biometrique.dart');
+
+    test('Android : clé exigeant la biométrie forte à chaque lecture', () {
+      expect(source, contains('AndroidOptions.biometric('));
+      expect(source, contains('enforceBiometrics: true'));
+      expect(source, contains('requireBiometricsPerOperation: true'));
+      expect(source, contains('AndroidBiometricType.strongBiometricOnly'));
+      expect(source, contains('resetOnError: false'));
+    });
+
+    test(
+      'iOS : biométrie actuelle, appareil seulement, jamais synchronisé',
+      () {
+        expect(source, contains('AccessControlFlag.biometryCurrentSet'));
+        expect(source, contains('KeychainAccessibility.passcode'));
+        expect(source, contains('synchronizable: false'));
+      },
+    );
+  });
+
+  group('iOS', () {
+    final delegue = _lire('ios/Runner/AppDelegate.swift');
+
+    test('base exclue de la sauvegarde iCloud', () {
+      expect(delegue, contains('isExcludedFromBackup = true'));
+      expect(
+        _lire('lib/src/fournisseurs.dart'),
+        contains('exclureDeLaSauvegarde(fichier)'),
+      );
+    });
+
+    test('voile natif dans le sélecteur d’apps', () {
+      expect(delegue, contains('UIScene.willDeactivateNotification'));
+    });
+
+    test('usage de Face ID déclaré', () {
+      expect(
+        _lire('ios/Runner/Info.plist'),
+        contains('NSFaceIDUsageDescription'),
+      );
     });
   });
 }

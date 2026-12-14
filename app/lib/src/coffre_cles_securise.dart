@@ -28,4 +28,7 @@ final class CoffreClesSecurise implements CoffreCles {
   @override
   Future<void> ecrire(String nom, String valeur) =>
       _stockage.write(key: nom, value: valeur);
+
+  @override
+  Future<void> supprimer(String nom) => _stockage.delete(key: nom);
 }

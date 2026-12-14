@@ -272,6 +272,24 @@ final class RemplacerPersonneDeConfiance extends Commande {
   final String motif;
 }
 
+/// PIN oublié (Q16) : le code TOTP de la personne de confiance active
+/// autorise la définition d'un nouveau PIN. Usage unique, journalisé.
+final class ReinitialiserPin extends Commande {
+  const ReinitialiserPin(this.code);
+  final String code;
+}
+
+/// Trace d'une restauration de sauvegarde (R5), inscrite juste après la
+/// restauration : date de la sauvegarde et dernière séquence restaurée.
+final class ConsignerRestauration extends Commande {
+  const ConsignerRestauration({
+    required this.sauvegardeDu,
+    required this.derniereSequence,
+  });
+  final DateTime sauvegardeDu;
+  final int derniereSequence;
+}
+
 /// Voie de déblocage fournie par l'utilisateur (R4).
 sealed class Deblocage {
   const Deblocage(this.motif);

@@ -1,8 +1,11 @@
-import 'package:finance_data/finance_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'fournisseurs.dart';
+import 'ecrans/ecran_accueil.dart';
+import 'ecrans/ecran_bienvenue.dart';
+import 'ecrans/ecran_verrou.dart';
+import 'session.dart';
+import 'gardien_session.dart';
 
 class ApplicationFinance extends StatelessWidget {
   const ApplicationFinance({super.key});
@@ -14,32 +17,38 @@ class ApplicationFinance extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       locale: const Locale('fr'),
       theme: ThemeData(colorSchemeSeed: const Color(0xFF1B5E20)),
-      home: const EcranDemarrage(),
+      home: const _Racine(),
+      builder: (context, enfant) => GardienSession(child: enfant!),
     );
   }
 }
 
-/// Écran provisoire du lot 0 : confirme que la base chiffrée s'ouvre.
-class EcranDemarrage extends ConsumerWidget {
-  const EcranDemarrage({super.key});
+class _Racine extends ConsumerWidget {
+  const _Racine();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final base = ref.watch(baseFinanceProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Finance stricte')),
-      body: Center(
-        child: switch (base) {
-          AsyncData() => const Text('Base chiffrée prête.'),
-          // Message générique : aucun détail technique ni donnée affichés.
-          AsyncError(:final error) => Text(
-            error is ChiffrementIndisponible
-                ? 'Chiffrement indisponible : ouverture refusée.'
-                : 'Impossible d’ouvrir la base.',
-          ),
-          _ => const CircularProgressIndicator(),
-        },
+    final etat = ref.watch(sessionProvider);
+    return switch (etat) {
+      EtatSession.demarrage => const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
       ),
-    );
+      EtatSession.premierLancement => const EcranBienvenue(),
+      EtatSession.verrouillee || EtatSession.ouverte => const EcranAccueil(),
+    };
   }
+}
+
+/// Écran de verrouillage posé par-dessus l'app : après déverrouillage,
+/// l'utilisateur retrouve l'écran où il était.
+class VoileVerrou extends StatelessWidget {
+  const VoileVerrou({super.key});
+
+  @override
+  Widget build(BuildContext context) => HeroControllerScope.none(
+    child: Navigator(
+      onGenerateRoute: (_) =>
+          MaterialPageRoute<void>(builder: (_) => const EcranVerrou()),
+    ),
+  );
 }

@@ -49,8 +49,12 @@ final class Banc {
   }
 
   /// Nouveau moteur sur le même journal et le même stockage sécurisé
-  /// (redémarrage de l'app).
+  /// (redémarrage de l'app). Avec [autreJournal] : restauration d'une
+  /// sauvegarde, qui remplace aussi le point de contrôle.
   Future<void> rouvrir({StockageJournalEnMemoire? autreJournal}) async {
+    if (autreJournal != null) {
+      stockage.valeurs.remove(MoteurRegles.clePointDeControle);
+    }
     moteur = MoteurRegles(
       registre: RegistreJournal(
         autreJournal ?? journal,
