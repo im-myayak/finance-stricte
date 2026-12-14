@@ -9,8 +9,11 @@ final class Gnf implements Comparable<Gnf> {
 
   static const Gnf zero = Gnf(0);
 
-  static const int _max = 0x7FFFFFFFFFFFFFFF;
   static const int _min = -0x8000000000000000;
+  // Pas de littéral 0x7FFF… : dart2js refuse de compiler un entier non
+  // représentable en double. Le web n'exécute que la version WebAssembly
+  // (int64 exact) ; la version JavaScript refuse de démarrer (ADR 0012).
+  static const int _max = ~_min;
 
   /// Valeur brute en GNF.
   final int valeur;

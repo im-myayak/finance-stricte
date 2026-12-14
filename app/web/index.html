@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <!--
+    Politique de sécurité du contenu (ADR 0012). GitHub Pages ne pose pas
+    d'en-têtes : la balise meta est le seul moyen. Tout vient de l'origine ;
+    'wasm-unsafe-eval' est exigé pour compiler le WebAssembly (app, moteur
+    graphique, sqlite3mc).
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gestion financière stricte, en francs guinéens. Données chiffrées, gardées sur cet appareil.">
+  <meta name="theme-color" content="#1B5E20">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Finance stricte">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <title>Finance stricte</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="page.css">
+  <script src="garde.js"></script>
+</head>
+<body>
+  <p id="chargement" class="message">Chargement…</p>
+  <div id="non-supporte" class="message" hidden>
+    <h1>Navigateur non pris en charge</h1>
+    <p>Finance stricte exige un navigateur récent (WebAssembly GC) :
+      Chrome ou Edge 119+, Firefox 120+, Safari 18.2+ (iPhone : iOS 18.2+).</p>
+    <p>Mettez votre navigateur à jour, ou installez l'application Android.</p>
+  </div>
+  <noscript><p class="message">JavaScript est nécessaire.</p></noscript>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

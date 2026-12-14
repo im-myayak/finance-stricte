@@ -106,6 +106,46 @@ void main() {
       contains('SQLite3MultipleCiphers'),
     );
   });
+
+  group('ChaCha20-Poly1305 (schéma du navigateur, ADR 0012)', () {
+    s3.Database ouvrir(CleBase c) {
+      final db = s3.sqlite3.open(fichier.path);
+      configurerConnexionAvec(
+        db,
+        c,
+        s3.sqlite3.openInMemory,
+        chiffre: Chiffre.chacha20,
+      );
+      return db;
+    }
+
+    test('écrit, relit, fichier chiffré, mauvaise clé refusée', () {
+      ouvrir(cle)
+        ..execute('CREATE TABLE t (v TEXT)')
+        ..execute("INSERT INTO t VALUES ('MOTIF-EN-CLAIR-456')")
+        ..close();
+      final octets = fichier.readAsBytesSync();
+      expect(String.fromCharCodes(octets.take(15)), isNot('SQLite format 3'));
+      expect(
+        String.fromCharCodes(octets),
+        isNot(contains('MOTIF-EN-CLAIR-456')),
+      );
+      final relue = ouvrir(cle);
+      expect(relue.select('SELECT v FROM t').single['v'], 'MOTIF-EN-CLAIR-456');
+      relue.close();
+      expect(() => ouvrir(autreCle), throwsA(isA<s3.SqliteException>()));
+    });
+
+    test(
+      'une base SQLCipher ne s’ouvre pas en ChaCha20 (schémas distincts)',
+      () async {
+        final base = BaseFinance(ouvrirBaseChiffree(fichier, cle));
+        await base.select(base.parametres).get();
+        await base.close();
+        expect(() => ouvrir(cle), throwsA(isA<s3.SqliteException>()));
+      },
+    );
+  });
 }
 
 /// Simule le repli silencieux sur le SQLite du système.

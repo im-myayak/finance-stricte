@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../fournisseurs.dart';
 import '../session.dart';
 import 'ecran_creation_pin.dart';
+import '../widgets/mise_en_page.dart';
 
 /// Code oublié (Q16) : code de la personne de confiance si elle existe,
 /// sinon effacement puis restauration d'une sauvegarde.
@@ -61,7 +62,7 @@ class _EcranCodeOublieState extends ConsumerState<EcranCodeOublie> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Toutes les opérations de ce téléphone seront supprimées. '
+              'Toutes les opérations de cet appareil seront supprimées. '
               'Vous pourrez ensuite restaurer une sauvegarde. Le quota '
               'd’urgence déjà utilisé reste compté.\n\n'
               'Tapez EFFACER pour confirmer.',
@@ -100,51 +101,54 @@ class _EcranCodeOublieState extends ConsumerState<EcranCodeOublie> {
     );
     return Scaffold(
       appBar: AppBar(title: const Text('Code oublié')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (moteur.isLoading) const LinearProgressIndicator(),
-          if (active != null && pret != null) ...[
-            Text(
-              'Demandez à ${active.nom} le code affiché par son application '
-              'd’authentification.',
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _code,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              autocorrect: false,
-              enableSuggestions: false,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(
-                labelText: 'Code de la personne de confiance',
-              ),
-            ),
-            if (_message != null)
+      body: ColonneLecture(
+        largeurMax: LargeurContenu.formulaire,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (moteur.isLoading) const LinearProgressIndicator(),
+            if (active != null && pret != null) ...[
               Text(
-                _message!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                'Demandez à ${active.nom} le code affiché par son application '
+                'd’authentification.',
               ),
-            const SizedBox(height: 8),
-            FilledButton(
-              onPressed: _occupe ? null : () => _valider(pret),
-              child: const Text('Valider'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _code,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                autocorrect: false,
+                enableSuggestions: false,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                  labelText: 'Code de la personne de confiance',
+                ),
+              ),
+              if (_message != null)
+                Text(
+                  _message!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: _occupe ? null : () => _valider(pret),
+                child: const Text('Valider'),
+              ),
+              const Divider(height: 48),
+            ],
+            if (!moteur.isLoading && active == null)
+              const Text(
+                'Aucune personne de confiance n’est désignée : le code ne peut '
+                'pas être réinitialisé. Seule solution : effacer les données, '
+                'puis restaurer une sauvegarde.',
+              ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: _effacer,
+              child: const Text('Effacer les données'),
             ),
-            const Divider(height: 48),
           ],
-          if (!moteur.isLoading && active == null)
-            const Text(
-              'Aucune personne de confiance n’est désignée : le code ne peut '
-              'pas être réinitialisé. Seule solution : effacer les données, '
-              'puis restaurer une sauvegarde.',
-            ),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: _effacer,
-            child: const Text('Effacer les données'),
-          ),
-        ],
+        ),
       ),
     );
   }

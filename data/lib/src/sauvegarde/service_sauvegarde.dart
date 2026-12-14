@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -7,9 +6,9 @@ import 'package:finance_domain/finance_domain.dart';
 
 import '../acces/deriveur_argon2id.dart';
 import '../base/base_finance.dart';
+import '../base/emplacement_base.dart';
 import '../chiffrement/cle_base.dart';
 import '../chiffrement/cle_journal.dart';
-import '../chiffrement/ouverture_chiffree.dart';
 import '../journal/stockage_journal_drift.dart';
 import 'format_sauvegarde.dart';
 
@@ -187,25 +186,24 @@ final class ServiceSauvegarde {
     ]);
   }
 
-  /// Remplace la base [fichierBase] par le contenu de [s].
+  /// Remplace la base de [emplacement] par le contenu de [s].
   ///
   /// La base courante doit être fermée. Q17 : le quota d'urgence, les codes
   /// de confiance consommés et l'horloge restent dans le coffre, intacts ;
   /// seuls la clé du journal et le point de contrôle sont remplacés.
   ///
   /// Reprise sur incident : la nouvelle base est écrite et revérifiée à
-  /// côté, puis la clé et le point de contrôle sont posés « en attente »
-  /// avant l'échange des fichiers ; [finaliserRestauration] termine le
+  /// côté (base temporaire), puis la clé et le point de contrôle sont posés
+  /// « en attente » avant la promotion ; [finaliserRestauration] termine le
   /// travail au prochain démarrage si l'app est tuée entre-temps.
   Future<void> restaurer(
     SauvegardeVerifiee s, {
-    required File fichierBase,
+    required EmplacementBase emplacement,
     required CleBase cleBase,
     required CoffreCles coffre,
   }) async {
-    final tmp = _temporaire(fichierBase);
-    _supprimerAvecAnnexes(tmp);
-    final base = BaseFinance(ouvrirBaseChiffree(tmp, cleBase));
+    await emplacement.effacer(temporaire: true);
+    final base = BaseFinance(emplacement.ouvrir(cleBase, temporaire: true));
     try {
       final stockage = StockageJournalDrift(base);
       for (var i = 0; i < s.entrees.length; i += 500) {
@@ -223,27 +221,25 @@ final class ServiceSauvegarde {
     }
     await coffre.ecrire(pdcEnAttente, s.pointDeControle?.serialiser() ?? '');
     await coffre.ecrire(cleEnAttente, hex(s._cleJournal));
-    await finaliserRestauration(fichierBase: fichierBase, coffre: coffre);
+    await finaliserRestauration(emplacement: emplacement, coffre: coffre);
   }
 
   /// Termine une restauration interrompue. Sans effet s'il n'y en a pas.
   /// À appeler avant d'ouvrir la base.
   static Future<void> finaliserRestauration({
-    required File fichierBase,
+    required EmplacementBase emplacement,
     required CoffreCles coffre,
   }) async {
     final cle = await coffre.lire(cleEnAttente);
     final pdc = await coffre.lire(pdcEnAttente);
-    final tmp = _temporaire(fichierBase);
     if (cle == null || pdc == null) {
-      // Restauration abandonnée avant l'échange : rien n'a changé.
-      _supprimerAvecAnnexes(tmp);
+      // Restauration abandonnée avant la promotion : rien n'a changé.
+      if (await emplacement.existe(temporaire: true)) {
+        await emplacement.effacer(temporaire: true);
+      }
       return;
     }
-    if (tmp.existsSync()) {
-      _supprimerAvecAnnexes(fichierBase);
-      tmp.renameSync(fichierBase.path);
-    }
+    await emplacement.promouvoirTemporaire();
     final octets = GestionnaireCleJournal.depuisHex(cle);
     if (octets == null) throw const CleJournalCorrompue();
     await GestionnaireCleJournal(coffre).remplacer(octets);
@@ -254,14 +250,5 @@ final class ServiceSauvegarde {
     }
     await coffre.supprimer(cleEnAttente);
     await coffre.supprimer(pdcEnAttente);
-  }
-
-  static File _temporaire(File base) => File('${base.path}.restauration');
-
-  static void _supprimerAvecAnnexes(File f) {
-    for (final suffixe in ['', '-journal', '-wal', '-shm']) {
-      final x = File('${f.path}$suffixe');
-      if (x.existsSync()) x.deleteSync();
-    }
   }
 }

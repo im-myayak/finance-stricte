@@ -1,0 +1,6 @@
+html, body { margin: 0; background: #fbfdf7; color: #1a1c19;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.message { max-width: 32rem; margin: 20vh auto 0; padding: 0 1.5rem;
+  text-align: center; line-height: 1.5; }
+.message h1 { font-size: 1.4rem; }
+[hidden] { display: none !important; }

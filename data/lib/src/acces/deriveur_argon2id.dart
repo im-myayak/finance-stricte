@@ -1,10 +1,11 @@
 import 'dart:convert';
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart';
 import 'package:finance_domain/finance_domain.dart';
+
+import 'calcul_lourd.dart';
 
 /// Paramètres Argon2id (RFC 9106).
 final class ParametresArgon2id {
@@ -37,7 +38,8 @@ final class ParametresArgon2id {
       'argon2id-v19-m$memoireKio-t$iterations-p$parallelisme';
 }
 
-/// Argon2id → 32 octets, calculé dans un isolat pour ne pas figer l'écran.
+/// Argon2id → 32 octets, calculé dans un isolat pour ne pas figer l'écran
+/// (sur le web, sur le fil principal : voir [calculLourd]).
 Future<Uint8List> argon2id(
   List<int> secret,
   List<int> sel,
@@ -45,7 +47,7 @@ Future<Uint8List> argon2id(
 ) {
   final s = Uint8List.fromList(secret);
   final n = Uint8List.fromList(sel);
-  return Isolate.run(() async {
+  return calculLourd(() async {
     final a = DartArgon2id(
       parallelism: p.parallelisme,
       memory: p.memoireKio,

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fournisseurs.dart';
+import '../plateforme/cablage.dart' as plateforme;
+import '../widgets/mise_en_page.dart';
 import '../session.dart';
 import 'ecran_sauvegarde.dart';
 
@@ -26,20 +28,23 @@ class EcranAccueil extends ConsumerWidget {
         ],
       ),
       body: switch (moteur) {
-        AsyncData() => ListView(
-          children: [
-            const ListTile(title: Text('Base chiffrée prête.')),
-            ListTile(
-              leading: const Icon(Icons.save_outlined),
-              title: const Text('Sauvegarde'),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const EcranSauvegarde(),
+        AsyncData() => ColonneLecture(
+          child: ListView(
+            children: [
+              if (plateforme.surLeWeb) const _AvertissementWeb(),
+              const ListTile(title: Text('Base chiffrée prête.')),
+              ListTile(
+                leading: const Icon(Icons.save_outlined),
+                title: const Text('Sauvegarde'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const EcranSauvegarde(),
+                  ),
                 ),
               ),
-            ),
-            const _ReglageBiometrie(),
-          ],
+              const _ReglageBiometrie(),
+            ],
+          ),
         ),
         // Message générique : aucun détail technique ni donnée affichés.
         AsyncError(:final error) => Center(
@@ -115,4 +120,23 @@ class _ReglageBiometrieState extends ConsumerState<_ReglageBiometrie> {
       onChanged: _basculer,
     );
   }
+}
+
+/// Version web (ADR 0012) : ce que le navigateur ne protège pas.
+class _AvertissementWeb extends StatelessWidget {
+  const _AvertissementWeb();
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.all(12),
+    child: ListTile(
+      leading: const Icon(Icons.info_outline),
+      title: const Text('Version web'),
+      subtitle: const Text(
+        'Données chiffrées dans ce navigateur seulement. Pas de biométrie ni '
+        'de déblocage d’urgence : seule la personne de confiance débloque. '
+        'Effacer les données du site efface tout : faites des sauvegardes.',
+      ),
+    ),
+  );
 }

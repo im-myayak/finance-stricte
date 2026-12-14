@@ -8,6 +8,7 @@ import '../fournisseurs.dart';
 import '../session.dart';
 import '../widgets/dates.dart';
 import 'ecran_creation_pin.dart';
+import '../widgets/mise_en_page.dart';
 
 /// Restauration d'une sauvegarde (US-10, Q17).
 class EcranRestauration extends ConsumerStatefulWidget {
@@ -102,72 +103,75 @@ class _EcranRestaurationState extends ConsumerState<EcranRestauration> {
     final s = _verifiee;
     return Scaffold(
       appBar: AppBar(title: const Text('Restaurer une sauvegarde')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          OutlinedButton.icon(
-            onPressed: _occupe ? null : _choisir,
-            icon: const Icon(Icons.folder_open),
-            label: Text(
-              _fichier == null ? 'Choisir le fichier' : 'Fichier choisi',
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (_fichier != null && s == null) ...[
-            TextField(
-              controller: _motDePasse,
-              obscureText: true,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: const InputDecoration(
-                labelText: 'Mot de passe de la sauvegarde',
+      body: ColonneLecture(
+        largeurMax: LargeurContenu.formulaire,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            OutlinedButton.icon(
+              onPressed: _occupe ? null : _choisir,
+              icon: const Icon(Icons.folder_open),
+              label: Text(
+                _fichier == null ? 'Choisir le fichier' : 'Fichier choisi',
               ),
             ),
             const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _occupe ? null : _verifier,
-              child: const Text('Vérifier la sauvegarde'),
-            ),
-          ],
-          if (_occupe) const LinearProgressIndicator(),
-          if (_message != null)
-            Text(
-              _message!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          if (s != null) ...[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Sauvegarde intègre'),
-                    Text('Créée le ${formaterDateHeure(s.creeLe)}'),
-                    Text('${s.nombreOperations} opérations au journal'),
-                    if (s.derniereOperation != null)
-                      Text(
-                        'Dernière opération : '
-                        '${formaterDateHeure(s.derniereOperation!)}',
-                      ),
-                  ],
+            if (_fichier != null && s == null) ...[
+              TextField(
+                controller: _motDePasse,
+                obscureText: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: const InputDecoration(
+                  labelText: 'Mot de passe de la sauvegarde',
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Les données actuelles de ce téléphone seront remplacées. Les '
-              'déblocages d’urgence déjà utilisés et les codes de confiance '
-              'déjà servis restent comptés, même s’ils sont postérieurs à la '
-              'sauvegarde.',
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _occupe ? null : _restaurer,
-              child: const Text('Restaurer'),
-            ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: _occupe ? null : _verifier,
+                child: const Text('Vérifier la sauvegarde'),
+              ),
+            ],
+            if (_occupe) const LinearProgressIndicator(),
+            if (_message != null)
+              Text(
+                _message!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            if (s != null) ...[
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Sauvegarde intègre'),
+                      Text('Créée le ${formaterDateHeure(s.creeLe)}'),
+                      Text('${s.nombreOperations} opérations au journal'),
+                      if (s.derniereOperation != null)
+                        Text(
+                          'Dernière opération : '
+                          '${formaterDateHeure(s.derniereOperation!)}',
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Les données actuelles de cet appareil seront remplacées. Les '
+                'déblocages d’urgence déjà utilisés et les codes de confiance '
+                'déjà servis restent comptés, même s’ils sont postérieurs à la '
+                'sauvegarde.',
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: _occupe ? null : _restaurer,
+                child: const Text('Restaurer'),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

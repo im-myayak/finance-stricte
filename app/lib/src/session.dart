@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:finance_data/finance_data.dart';
 import 'package:finance_domain/finance_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,11 +48,8 @@ class Session extends Notifier<EtatSession> {
   Future<void> effacerTout() async {
     await _fermerBase();
     final coffre = ref.read(coffreClesProvider);
-    final fichier = await ref.read(fichierBaseProvider.future);
-    for (final suffixe in ['', '-journal', '-wal', '-shm']) {
-      final f = File('${fichier.path}$suffixe');
-      if (f.existsSync()) f.deleteSync();
-    }
+    final emplacement = await ref.read(emplacementBaseProvider.future);
+    await emplacement.effacer();
     await coffre.supprimer(GestionnaireCleJournal.nomEntree);
     await coffre.supprimer(MoteurRegles.clePointDeControle);
     await ref.read(serviceAccesProvider).effacer();
@@ -69,7 +64,7 @@ class Session extends Notifier<EtatSession> {
         .read(serviceSauvegardeProvider)
         .restaurer(
           s,
-          fichierBase: await ref.read(fichierBaseProvider.future),
+          emplacement: await ref.read(emplacementBaseProvider.future),
           cleBase: await GestionnaireCleBase(coffre).obtenirOuCreer(),
           coffre: coffre,
         );

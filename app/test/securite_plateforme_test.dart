@@ -129,7 +129,7 @@ void main() {
       expect(delegue, contains('isExcludedFromBackup = true'));
       expect(
         _lire('lib/src/fournisseurs.dart'),
-        contains('exclureDeLaSauvegarde(fichier)'),
+        contains('exclureDeLaSauvegarde(emplacement.chemin)'),
       );
     });
 
@@ -142,6 +142,59 @@ void main() {
         _lire('ios/Runner/Info.plist'),
         contains('NSFaceIDUsageDescription'),
       );
+    });
+  });
+
+  group('Web (ADR 0012)', () {
+    final index = _lire('web/index.html');
+    final csp = RegExp(
+      r'http-equiv="Content-Security-Policy" content="([^"]+)"',
+    ).firstMatch(index)!.group(1)!;
+
+    test('CSP : tout depuis l’origine, ni eval ni script en ligne', () {
+      expect(csp, contains("default-src 'self'"));
+      expect(csp, contains("script-src 'self' 'wasm-unsafe-eval';"));
+      expect(csp, contains("connect-src 'self';"));
+      expect(csp, contains("object-src 'none'"));
+      expect(csp, contains("base-uri 'self'"));
+      expect(csp, isNot(contains("'unsafe-eval'")));
+      expect(csp, isNot(contains('http')));
+      expect(index, isNot(contains(RegExp(r'<script>'))));
+    });
+
+    test('pas d’affichage dans un cadre (pas d’en-tête possible)', () {
+      expect(index, contains('src="garde.js"'));
+      expect(_lire('web/garde.js'), contains('window.top !== window.self'));
+    });
+
+    test('WebAssembly seulement : pas de repli JavaScript (int64)', () {
+      final amorce = _lire('web/flutter_bootstrap.js');
+      expect(amorce, contains("b.compileTarget === 'dart2wasm'"));
+      expect(amorce, contains('_flutter.supportsDart2Wasm'));
+    });
+
+    test('service worker : le contrôle de l’heure va au réseau', () {
+      final sw = _lire('web/sw.js');
+      expect(sw, contains("requete.cache === 'no-store'"));
+      expect(sw, contains('url.origin !== self.location.origin'));
+    });
+
+    test('voie d’urgence fermée, pas de biométrie', () {
+      final web = _lire('lib/src/plateforme/cablage_web.dart');
+      expect(web, contains('const bool urgenceAutorisee = false;'));
+      expect(web, contains('Future<bool> disponible() async => false;'));
+      expect(
+        _lire('lib/src/plateforme/cablage_natif.dart'),
+        contains('const bool urgenceAutorisee = true;'),
+      );
+    });
+
+    test('coffre : clé WebCrypto non exportable, nom en donnée associée', () {
+      final coffre = _lire(
+        'lib/src/plateforme/web/coffre_cles_navigateur.dart',
+      );
+      expect(coffre, contains('false, // non exportable'));
+      expect(coffre, contains("..['additionalData']"));
     });
   });
 }
