@@ -1,6 +1,7 @@
 import 'package:finance_data/finance_data.dart';
 import 'package:finance_domain/finance_domain.dart';
 import 'package:flutter/widgets.dart';
+import 'package:finance_stricte/src/quotidien/ecran_principal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'aides.dart';
@@ -40,7 +41,7 @@ void main() {
       await taper(tester, '482913');
       await taper(tester, '482913');
       await attendre(tester);
-      expect(find.text('Base chiffrée prête.'), findsOneWidget);
+      expect(find.byType(EcranPrincipal), findsOneWidget);
       expect(await b.acces().pinDefini(), isTrue);
       expect(b.coffre.valeurs.values.join(), isNot(contains('482913')));
     });
@@ -59,7 +60,7 @@ void main() {
       await tester.tap(find.text('Activer'));
       await attendre(tester);
       expect(await b.acces().biometrieActive(), isTrue);
-      expect(find.text('Base chiffrée prête.'), findsOneWidget);
+      expect(find.byType(EcranPrincipal), findsOneWidget);
     });
   });
 
@@ -77,7 +78,7 @@ void main() {
       await taper(tester, '482913');
       await attendre(tester);
       expect(find.text('Saisissez votre code'), findsNothing);
-      expect(find.text('Base chiffrée prête.'), findsOneWidget);
+      expect(find.byType(EcranPrincipal), findsOneWidget);
     });
 
     testWidgets('5 échecs : attente affichée, pavé inactif', (tester) async {
@@ -111,7 +112,7 @@ void main() {
       b.bio.presente = true;
       await b.acces().activerBiometrie();
       await demarrer(tester);
-      expect(find.text('Base chiffrée prête.'), findsOneWidget);
+      expect(find.byType(EcranPrincipal), findsOneWidget);
       expect(find.text('Saisissez votre code'), findsNothing);
     });
 
@@ -147,7 +148,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
       expect(find.byKey(const ValueKey('voile-confidentialite')), findsNothing);
-      expect(find.text('Base chiffrée prête.'), findsOneWidget);
+      expect(find.byType(EcranPrincipal), findsOneWidget);
     });
 
     testWidgets('verrouillage après 60 s, pas avant', (tester) async {
@@ -171,7 +172,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await attendre(tester);
       expect(find.text('Saisissez votre code'), findsOneWidget);
-      expect(find.text('Base chiffrée prête.'), findsNothing);
+      expect(find.byType(EcranPrincipal), findsNothing);
     });
 
     testWidgets('verrouiller à la demande', (tester) async {
@@ -203,7 +204,7 @@ void main() {
       await taper(tester, '135790');
       await taper(tester, '135790');
       await attendre(tester);
-      expect(find.text('Base chiffrée prête.'), findsOneWidget);
+      expect(find.byType(EcranPrincipal), findsOneWidget);
       expect(await b.acces().verifierPin('135790'), isA<PinAccepte>());
       expect(b.journal.brut.last.type, Ev.pinReinitialise);
     });

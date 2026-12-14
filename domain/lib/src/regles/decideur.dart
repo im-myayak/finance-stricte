@@ -601,11 +601,22 @@ final class Decideur {
 
   _Plan _saisirDepense(SaisirDepense c, Contexte ctx) {
     _idOperation(c.id);
-    if (!c.montant.estPositif) _refuser(CodeRefus.montantInvalide);
+    if (!c.montant.estPositif || c.frais.estNegatif) {
+      _refuser(CodeRefus.montantInvalide);
+    }
     final compte = _compte(c.compte);
     final p = _periodeOuverte(c.jour, ctx);
-    _soldeSuffisant(compte, c.montant);
+    _soldeSuffisant(compte, c.montant + c.frais);
     final besoins = <Besoin>[];
+    // Dépenses par catégorie (R2), frais compris (Q15).
+    final parCategorie = <String, Gnf>{};
+    String? categorieFrais;
+    if (c.frais.estPositif) {
+      final cat = etat.categorieFrais;
+      if (cat == null || cat.archive) _refuser(CodeRefus.categorieFraisAbsente);
+      categorieFrais = cat.id;
+      parCategorie[cat.id] = c.frais;
+    }
     var partReserve = Gnf.zero;
     var reste = Gnf.zero;
     String? lien;
@@ -615,11 +626,7 @@ final class Decideur {
       case null:
         if (c.categorie == null) _refuser(CodeRefus.categorieObligatoire);
         final cat = _categorie(c.categorie!);
-        final total = etat.depenseCategorie(cat.id, p) + c.montant;
-        final plafond = cat.plafondPour(p);
-        if (total > plafond) {
-          besoins.add(DepassementPlafond(cat.id, plafond, total));
-        }
+        parCategorie[cat.id] = (parCategorie[cat.id] ?? Gnf.zero) + c.montant;
       case LienEngagement(:final id):
         if (c.categorie != null) _refuser(CodeRefus.categorieInterdite);
         final g = etat.engagements[id] ?? _refuser(CodeRefus.engagementInconnu);
@@ -635,8 +642,14 @@ final class Decideur {
         }
         lien = 'coffre';
     }
+    for (final MapEntry(key: id, value: m) in parCategorie.entries) {
+      final cat = etat.categories[id]!;
+      final total = etat.depenseCategorie(id, p) + m;
+      final plafond = cat.plafondPour(p);
+      if (total > plafond) besoins.add(DepassementPlafond(id, plafond, total));
+    }
     final partDisponible = c.montant - partReserve;
-    _disponibleSuffisant(p, partDisponible, besoins);
+    _disponibleSuffisant(p, partDisponible + c.frais, besoins);
 
     return _Plan(
       (debloque) => [
@@ -653,6 +666,8 @@ final class Decideur {
           'part_reserve': partReserve.valeur,
           'part_disponible': partDisponible.valeur,
           'reste_fin_periode': reste.valeur,
+          'frais': c.frais.valeur,
+          'categorie_frais': categorieFrais,
           // R2 : marquée « dépassement », visible et définitive.
           'depassement': debloque,
         }),
