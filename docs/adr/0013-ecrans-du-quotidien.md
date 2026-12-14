@@ -1,6 +1,6 @@
 # 0013 — Écrans du quotidien (lot 4)
 
-Date : 2026-12-14 · Statut : proposée (choix 1 à 6 à confirmer par Yaya)
+Date : 2026-12-14 · Statut : acceptée (choix 1 à 6 validés par Yaya le 2026-12-14)
 
 ## Contexte
 Le moteur R1–R5 (lots 1–2) et l'accès (lot 3) sont faits ; il manque les
@@ -31,7 +31,7 @@ aucun calcul d'argent dans l'interface (CDC, « Couches »).
 - `MoteurRegles.journal()` : lecture du journal pour l'écran Journal.
 - `versementMensuelCalcule()` : US-06, « versement calculé ».
 
-## Choix pris sans question (à confirmer)
+## Choix validés par Yaya
 1. **Frais Mobile Money** : sur la dépense elle-même (ci-dessus), pas une
    seconde dépense : une seule opération, refusée ou acceptée en bloc.
 2. **Modèles** : envoi, paiement marchand, achat de crédit = dépense sur le
