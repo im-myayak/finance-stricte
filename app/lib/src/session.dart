@@ -53,6 +53,8 @@ class Session extends Notifier<EtatSession> {
     await coffre.supprimer(GestionnaireCleJournal.nomEntree);
     await coffre.supprimer(MoteurRegles.clePointDeControle);
     await ref.read(serviceAccesProvider).effacer();
+    // Les rappels planifiés portent noms et montants (ADR 0014).
+    await ref.read(planificateurRappelsProvider).remplacer(const []);
     state = EtatSession.premierLancement;
   }
 

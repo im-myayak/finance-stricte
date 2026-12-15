@@ -21,4 +21,6 @@ export 'src/regles/modele.dart';
 export 'src/regles/moteur.dart';
 export 'src/regles/refus.dart';
 export 'src/regles/totp.dart';
+export 'src/suivi/bilans.dart';
+export 'src/suivi/echeances.dart';
 export 'src/temps/jour.dart';
