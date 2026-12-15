@@ -10,6 +10,7 @@ import '../widgets/mise_en_page.dart';
 import 'ecran_comptes.dart';
 import 'ecran_confiance.dart';
 import 'ecran_engagements.dart';
+import 'ecran_rapports.dart';
 import 'ecran_principal.dart';
 import 'finances.dart';
 import 'libelles.dart';
@@ -41,6 +42,12 @@ class OngletPlus extends ConsumerWidget {
             title: const Text('Engagements fixes'),
             subtitle: const Text('Prélevés en premier sur le salaire (R1)'),
             onTap: () => ouvrir(context, const EcranEngagements()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.bar_chart),
+            title: const Text('Rapports'),
+            subtitle: const Text('Bilan du mois et 12 derniers mois'),
+            onTap: () => ouvrir(context, const EcranRapports()),
           ),
           ListTile(
             leading: const Icon(Icons.verified_user_outlined),

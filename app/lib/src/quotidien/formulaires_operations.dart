@@ -313,10 +313,18 @@ Future<void> choisirModeleMobileMoney(BuildContext context) =>
     );
 
 class FormulaireDepense extends ConsumerStatefulWidget {
-  const FormulaireDepense({this.compte, this.modele, super.key});
+  const FormulaireDepense({
+    this.compte,
+    this.modele,
+    this.engagement,
+    super.key,
+  });
 
   final String? compte;
   final ModeleMobileMoney? modele;
+
+  /// Paiement d'un engagement (US-08) : dépense liée, pré-remplie.
+  final String? engagement;
 
   @override
   ConsumerState<FormulaireDepense> createState() => _FormulaireDepenseState();
@@ -339,6 +347,13 @@ class _FormulaireDepenseState extends ConsumerState<FormulaireDepense> {
     super.initState();
     final e = ref.read(etatFinancesProvider)!;
     _compte = widget.compte ?? _premier(_comptesActifs(e));
+    final g = e.engagements[widget.engagement];
+    if (g != null) {
+      _source = SourceDepense.engagement;
+      _cible = g.id;
+      if (e.comptes[g.compte]?.archive == false) _compte = g.compte;
+      _montant.text = '${g.montant.valeur}';
+    }
     final m = widget.modele;
     if (m != null) {
       _note.text = '${m.libelle} ${e.comptes[_compte]?.nom ?? ''}'.trim();

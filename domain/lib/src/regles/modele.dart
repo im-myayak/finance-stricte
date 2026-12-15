@@ -85,6 +85,9 @@ final class Engagement {
   /// Réserve R1 constituée et pas encore payée.
   Gnf reserve = Gnf.zero;
 
+  /// Total des dépenses liées non annulées (US-08 : statut des échéances).
+  Gnf totalPaye = Gnf.zero;
+
   bool actifPendant(PeriodeDePaie p) => arreteLe == null || arreteLe! > p.debut;
 }
 

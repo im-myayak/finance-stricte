@@ -8,6 +8,7 @@ import 'package:finance_stricte/src/application.dart';
 import 'package:finance_stricte/src/fournisseurs.dart';
 import 'package:finance_stricte/src/gardien_session.dart';
 import 'package:finance_stricte/src/plateforme/fichiers.dart';
+import 'package:finance_stricte/src/plateforme/rappels.dart';
 import 'package:finance_stricte/src/plateforme/securite_plateforme.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,6 +63,25 @@ final class FichiersFaux implements SelecteurFichiers {
   }
 }
 
+final class RappelsFaux implements PlanificateurRappels {
+  List<RappelPlanifie> planifies = [];
+  bool autorises = false;
+  int demandes = 0;
+  @override
+  bool get disponible => true;
+  @override
+  Future<bool> autorise() async => autorises;
+  @override
+  Future<bool> demanderAutorisation() async {
+    demandes++;
+    return autorises = true;
+  }
+
+  @override
+  Future<void> remplacer(List<RappelPlanifie> rappels) async =>
+      planifies = List.of(rappels);
+}
+
 final class Systeme implements HeureSysteme {
   DateTime t = DateTime.now().toUtc();
   @override
@@ -79,6 +99,7 @@ final class Banc {
   final coffre = CoffreMemoire();
   final bio = BiometrieFausse();
   final fichiers = FichiersFaux();
+  final rappels = RappelsFaux();
   final sys = Systeme();
   final journal = StockageJournalEnMemoire();
   Duration monotone = Duration.zero;
@@ -138,6 +159,7 @@ final class Banc {
       coffreBiometriqueProvider.overrideWithValue(bio),
       securitePlateformeProvider.overrideWithValue(PlateformeFausse()),
       selecteurFichiersProvider.overrideWithValue(fichiers),
+      planificateurRappelsProvider.overrideWithValue(rappels),
       deriveurPinProvider.overrideWithValue(DeriveurFaux()),
       heureSystemeProvider.overrideWithValue(sys),
       heureReseauProvider.overrideWithValue(SansReseau()),

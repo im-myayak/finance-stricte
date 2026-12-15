@@ -86,6 +86,31 @@ final class Refus {
 sealed class Besoin {
   const Besoin();
 
+  /// Relit la forme journal ([versDonnees]) ; `null` si le type est inconnu
+  /// (entrée écrite par une version plus récente).
+  static Besoin? depuisDonnees(Map<String, Object?> d) {
+    Gnf g(String k) => Gnf(d[k]! as int);
+    String s(String k) => d[k]! as String;
+    return switch (d['type']) {
+      'depassement_plafond' => DepassementPlafond(
+        s('categorie'),
+        g('plafond'),
+        g('total_apres'),
+      ),
+      'disponible_insuffisant' => DisponibleInsuffisant(g('manque')),
+      'retrait_coffre' => RetraitCoffre(s('coffre'), g('montant'), g('solde')),
+      'hausse_plafond' => HaussePlafondImmediate(
+        s('categorie'),
+        g('ancien'),
+        g('nouveau'),
+      ),
+      'assouplissement_coffre' => AssouplissementCoffre(s('coffre')),
+      'annulation_protegee' => AnnulationProtegee(d['sequence']! as int),
+      'remplacement_sans_ancienne' => const RemplacementSansAncienne(),
+      _ => null,
+    };
+  }
+
   bool get urgencePossible;
 
   /// Forme journal (aucune donnée sensible au-delà des montants concernés).

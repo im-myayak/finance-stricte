@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'plateforme/cablage.dart' as plateforme;
 import 'plateforme/fichiers.dart';
+import 'plateforme/rappels.dart';
 import 'plateforme/securite_plateforme.dart';
 
 final coffreClesProvider = Provider<CoffreCles>(
@@ -20,6 +21,10 @@ final securitePlateformeProvider = Provider<SecuritePlateforme>(
 
 final selecteurFichiersProvider = Provider<SelecteurFichiers>(
   (ref) => const SelecteurFichiersSysteme(),
+);
+
+final planificateurRappelsProvider = Provider<PlanificateurRappels>(
+  (ref) => plateforme.creerPlanificateurRappels(),
 );
 
 final deriveurPinProvider = Provider<DeriveurPin>(

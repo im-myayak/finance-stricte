@@ -13,6 +13,9 @@ import 'onglet_budget.dart';
 import 'onglet_coffres.dart';
 import 'onglet_journal.dart';
 import 'onglet_plus.dart';
+import 'ecran_engagements.dart';
+import 'ecran_rapports.dart';
+import 'suivi.dart';
 
 /// Écrans du quotidien (lot 4) : accueil, journal, budget, coffres, plus.
 class EcranPrincipal extends ConsumerStatefulWidget {
@@ -56,6 +59,8 @@ class _EcranPrincipalState extends ConsumerState<EcranPrincipal> {
   @override
   Widget build(BuildContext context) {
     final etat = ref.watch(etatFinancesProvider);
+    // US-08 : rappels replanifiés à chaque révision.
+    ref.watch(synchroRappelsProvider);
     final appBar = AppBar(
       title: Text(
         etat?.configure == true
@@ -198,6 +203,16 @@ class OngletAccueil extends ConsumerWidget {
       for (final k in etat.coffres.values)
         if (k.echeanceDepassee(jour, horlogeFiable: true)) k,
     ];
+    // US-08 : échéances en retard, du jour ou du lendemain.
+    final demain = jour.ajouterJours(1);
+    final echeances = [
+      for (final g in etat.engagements.values)
+        if (statutEcheances(g, jour) case final s
+            when s.etat == EtatEcheance.enRetard ||
+                s.etat == EtatEcheance.aPayerAujourdhui ||
+                (s.prochaine == demain && s.etat != EtatEcheance.termine))
+          (g, s),
+    ];
     final aFaire = <String>[
       if (comptes.isEmpty) 'Ouvrez un compte (Plus › Comptes).',
       if (etat.coffres.isEmpty) 'Créez un coffre d’épargne (Coffres).',
@@ -269,9 +284,39 @@ class OngletAccueil extends ConsumerWidget {
                   label: const Text('Transfert'),
                   onPressed: () => ouvrir(context, const FormulaireTransfert()),
                 ),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.bar_chart),
+                  label: const Text('Bilan du mois'),
+                  onPressed: () => ouvrir(context, const EcranRapports()),
+                ),
               ],
             ),
           ),
+          for (final (g, s) in echeances)
+            Card(
+              child: ListTile(
+                leading: Icon(
+                  s.etat == EtatEcheance.enRetard
+                      ? Icons.error_outline
+                      : Icons.event,
+                  color: s.etat == EtatEcheance.enRetard
+                      ? Theme.of(context).colorScheme.error
+                      : null,
+                ),
+                title: Text(
+                  s.prochaine == demain && s.etat != EtatEcheance.enRetard
+                      ? 'Demain : ${g.nom}'
+                      : g.nom,
+                ),
+                subtitle: Text(
+                  s.prochaine == demain && s.etat != EtatEcheance.enRetard
+                      ? '${gnf(g.montant)} à payer le '
+                            '${formaterJour(s.prochaine!)}'
+                      : libelleStatut(s),
+                ),
+                onTap: () => ouvrir(context, const EcranEngagements()),
+              ),
+            ),
           for (final k in echus)
             Card(
               child: ListTile(
