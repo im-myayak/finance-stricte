@@ -1,2 +1,6 @@
 # Failles « high » MobSF acceptées, un titre exact par ligne.
 # Chaque ligne doit renvoyer à un constat de docs/securite/audit-masvs-l2.md.
+# APK de CI volontairement non signé : seule beta.yml signe (audit, MobSF n° 1).
+Missing Code Signing certificate
+# minSdk 24 : téléphones Android d'entrée de gamme (CDC) ; audit, MobSF n° 2.
+App can be installed on a vulnerable unpatched Android version 7.0, [minSdk=24]

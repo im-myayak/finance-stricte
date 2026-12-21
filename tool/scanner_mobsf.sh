@@ -5,6 +5,8 @@
 # s'ajoute à tool/mobsf_acceptes.txt (un titre exact par ligne).
 set -euo pipefail
 apk="$1"
+# Facultatif : mapping R8, pour retrouver la classe d'origine d'un constat.
+carte="${2:-}"
 url="${MOBSF_URL:-http://localhost:8000}"
 cle="${MOBSF_API_KEY:?}"
 for _ in $(seq 60); do
@@ -19,8 +21,17 @@ curl -sSf -X POST "$url/api/v1/report_json" -H "Authorization: $cle" \
   --data-urlencode "hash=$empreinte" -o mobsf-rapport.json
 curl -sSf -X POST "$url/api/v1/scorecard" -H "Authorization: $cle" \
   --data-urlencode "hash=$empreinte" -o mobsf-tableau.json
-python3 - "$(dirname "$0")/mobsf_acceptes.txt" <<'PY'
-import json, sys
+python3 - "$(dirname "$0")/mobsf_acceptes.txt" "$carte" <<'PY'
+import json, re, sys
+origines = {}
+if len(sys.argv) > 2 and sys.argv[2]:
+    try:
+        for l in open(sys.argv[2], encoding="utf-8"):
+            m = re.match(r"^(\S+) -> (\S+):$", l.rstrip())
+            if m:
+                origines[m.group(2)] = m.group(1)
+    except FileNotFoundError:
+        pass
 acceptes = set()
 try:
     acceptes = {l.strip() for l in open(sys.argv[1], encoding="utf-8") if l.strip() and not l.startswith("#")}
@@ -40,7 +51,8 @@ for cle, c in (ca.get("findings", ca) or {}).items():
         continue
     print(f"  code high : {cle}")
     for f in list(c.get("files", {}))[:15]:
-        print(f"    {f}")
+        nom = f.removesuffix(".java").replace("/", ".").removeprefix("defpackage.")
+        print(f"    {f} = {origines.get(nom, '?')}")
 nouvelles = [h for h in hautes if h not in acceptes]
 if nouvelles:
     print("Failles high non acceptées :", *nouvelles, sep="\n  ", file=sys.stderr)
