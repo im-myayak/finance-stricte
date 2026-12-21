@@ -1,6 +1,6 @@
 # 0015 — Durcissement et bêta (lot 6)
 
-Date : 2026-12-21 · Statut : proposée (politique Q21 à confirmer par Yaya)
+Date : 2026-12-21 · Statut : proposée (politique Q21 `bloquerUrgence` validée par Yaya le 2026-12-21)
 
 ## Contexte
 Lot 6 « Durcissement » du CDC : audit OWASP MASVS (profil MAS-L2, MASTG),
