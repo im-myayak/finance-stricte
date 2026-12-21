@@ -51,9 +51,23 @@ sur appareil à faire avant l'envoi · ⚠️ écart accepté · ➖ sans objet.
 Aucune faille critique ou élevée ouverte.
 
 ## Scan MobSF
-Job « Scan MobSF (APK publié) » de `securite.yml` ; rapport en artefact.
-Le premier résultat sera reporté ici. Toute faille « high » acceptée est
-listée dans `tool/mobsf_acceptes.txt` avec un renvoi à ce document.
+Job « Scan MobSF (APK publié) » de `securite.yml`, rapport en artefact,
+classes d'origine retrouvées par le mapping R8. Premier scan (2026-12-21) :
+score 52, trois constats « high », tous acceptés dans
+`tool/mobsf_acceptes.txt` (le job échoue sur tout nouveau « high ») :
+
+| # | Constat MobSF | Analyse | Statut |
+|---|---|---|---|
+| 1 | Missing Code Signing certificate | APK de CI non signé par choix : seule `beta.yml` signe avec la clé d'envoi. | Accepté |
+| 2 | Installable sur Android 7.0 (minSdk 24) | Choix produit : téléphones d'entrée de gamme (CDC). Les secrets restent dans le Keystore matériel, la base est chiffrée. Relever à 29 (Android 10) ferme les vieux téléphones. | Accepté, à revoir avant le lot 7 |
+| 3 | AES/CBC + PKCS7 | Unique source : `androidx.biometric.CryptoObjectUtils` (fusionné par R8 dans `h90`), clé « fausse » qui ne chiffre aucune donnée et sert à exiger la biométrie forte. Le code de l'app n'utilise que GCM, SQLCipher (CBC + HMAC, chiffrer puis authentifier) et HMAC. | Accepté (faux positif) |
+
+Avertissements relus : confiance aux autorités du système (voulu,
+NETWORK-1) ; `ProfileInstallReceiver` protégé par `DUMP` (androidx, outil
+adb) ; « Random non sûr », « fichier temporaire », « stockage externe »,
+« secrets en dur », « demande de root » : motifs génériques des
+bibliothèques et de la sonde Q21 (chaînes `su`, `magisk`) ; l'app n'utilise
+que `Random.secure()` et le bac à sable.
 
 ## Tests MASTG manuels avant l'envoi
 Voir `docs/beta/checklist-manuelle.md` (section Sécurité).
