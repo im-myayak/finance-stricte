@@ -24,12 +24,20 @@ curl -sSf -X POST "$url/api/v1/scorecard" -H "Authorization: $cle" \
 python3 - "$(dirname "$0")/mobsf_acceptes.txt" "$carte" <<'PY'
 import json, re, sys
 origines = {}
+# Classes fusionnées par R8 : membres venus d'autres classes d'origine.
+fusions = {}
 if len(sys.argv) > 2 and sys.argv[2]:
     try:
+        courante = None
         for l in open(sys.argv[2], encoding="utf-8"):
             m = re.match(r"^(\S+) -> (\S+):$", l.rstrip())
             if m:
-                origines[m.group(2)] = m.group(1)
+                courante = m.group(2)
+                origines[courante] = m.group(1)
+                continue
+            m = re.match(r"^\s+(?:\S+ )?([A-Za-z0-9_$.]+)\.[A-Za-z0-9_$<>]+[(:].* -> ", l)
+            if courante and m and m.group(1) != origines[courante]:
+                fusions.setdefault(courante, set()).add(m.group(1))
     except FileNotFoundError:
         pass
 acceptes = set()
@@ -53,6 +61,8 @@ for cle, c in (ca.get("findings", ca) or {}).items():
     for f in list(c.get("files", {}))[:15]:
         nom = f.removesuffix(".java").replace("/", ".").removeprefix("defpackage.")
         print(f"    {f} = {origines.get(nom, '?')}")
+        for o in sorted(fusions.get(nom, ()))[:20]:
+            print(f"      + {o}")
 nouvelles = [h for h in hautes if h not in acceptes]
 if nouvelles:
     print("Failles high non acceptées :", *nouvelles, sep="\n  ", file=sys.stderr)
