@@ -32,6 +32,15 @@ hautes = [f.get("title", "?") for f in t.get("high", [])]
 for niveau in ("high", "warning"):
     for f in t.get(niveau, []):
         print(f"[{niveau}] {f.get('title')}")
+# Fichiers en cause pour les constats « high » de l'analyse de code.
+r = json.load(open("mobsf-rapport.json", encoding="utf-8"))
+ca = r.get("code_analysis", {})
+for cle, c in (ca.get("findings", ca) or {}).items():
+    if not isinstance(c, dict) or c.get("metadata", {}).get("severity") != "high":
+        continue
+    print(f"  code high : {cle}")
+    for f in list(c.get("files", {}))[:15]:
+        print(f"    {f}")
 nouvelles = [h for h in hautes if h not in acceptes]
 if nouvelles:
     print("Failles high non acceptées :", *nouvelles, sep="\n  ", file=sys.stderr)
