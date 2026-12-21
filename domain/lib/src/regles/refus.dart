@@ -57,6 +57,13 @@ enum CodeRefus {
   urgenceIndisponible(
     'Pas d’urgence sur la version web : passez par la personne de confiance.',
   ),
+  appareilCompromis(
+    'Téléphone rooté ou jailbreaké : les déblocages sont refusés.',
+  ),
+  urgenceAppareilCompromis(
+    'Téléphone rooté ou jailbreaké : pas d’urgence, '
+    'passez par la personne de confiance.',
+  ),
   urgenceInsuffisante(
     'Au-delà de la limite d’une urgence : passez par la personne de confiance.',
   );

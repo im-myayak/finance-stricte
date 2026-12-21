@@ -19,3 +19,4 @@ pas ; on la remplace par une nouvelle qui la cite.
 | [0012](0012-version-web.md) | Version web (navigateur, GitHub Pages) | Acceptée |
 | [0013](0013-ecrans-du-quotidien.md) | Écrans du quotidien (lot 4) | Acceptée |
 | [0014](0014-rappels-et-rapports.md) | Rappels et rapports (lot 5) | Proposée |
+| [0015](0015-durcissement-et-beta.md) | Durcissement et bêta (lot 6) | Proposée |

@@ -17,6 +17,10 @@ const bool surLeWeb = true;
 
 CoffreCles creerCoffreCles() => CoffreClesNavigateur();
 
+/// Q22 : pas de fichier dans le navigateur ; le journal des plantages vit
+/// le temps de l'onglet.
+FichierTexte creerFichierPlantages() => FichierTexteEnMemoire();
+
 /// Pas de notification planifiée dans le navigateur (ADR 0014).
 PlanificateurRappels creerPlanificateurRappels() => const SansRappels();
 

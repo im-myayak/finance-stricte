@@ -63,13 +63,18 @@ Future<List<EntreeJournal>?> envoyer(
 ) async {
   final moteur = await ref.read(moteurProvider.future);
   var r = await moteur.executer(commande);
-  if (r case DeblocageNecessaire(:final besoins, :final urgencePossible)) {
+  if (r case DeblocageNecessaire(
+    :final besoins,
+    :final urgencePossible,
+    :final appareilCompromis,
+  )) {
     if (!context.mounted) return null;
     final etat = moteur.etat;
     final voie = await demanderDeblocage(
       context,
       besoins: besoins,
       urgencePossible: urgencePossible,
+      appareilCompromis: appareilCompromis,
       personne: etat.personneActive(aujourdhui(ref))?.nom,
       etat: etat,
     );

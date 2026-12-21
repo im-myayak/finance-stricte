@@ -6,6 +6,7 @@ import 'commandes.dart';
 import 'decideur.dart';
 import 'etat.dart';
 import 'evenements.dart';
+import 'integrite.dart';
 import 'refus.dart';
 import 'totp.dart';
 
@@ -30,8 +31,15 @@ final class Refuse extends Resultat {
 }
 
 final class DeblocageNecessaire extends Resultat {
-  const DeblocageNecessaire(this.besoins, {required this.urgencePossible});
+  const DeblocageNecessaire(
+    this.besoins, {
+    required this.urgencePossible,
+    this.appareilCompromis = false,
+  });
   final List<Besoin> besoins;
+
+  /// Q21 : téléphone rooté ou jailbreaké (avertissement à l'écran).
+  final bool appareilCompromis;
 
   /// La voie d'urgence suffirait (limites Q10, hors quota).
   final bool urgencePossible;
@@ -48,11 +56,17 @@ final class MoteurRegles {
     required this._verificateur,
     required this._stockage,
     this.urgenceAutorisee = true,
-  });
+    SondeIntegrite sondeIntegrite = const SondeIntegriteNeutre(),
+    this.politiqueAppareil = PolitiqueAppareilCompromis.bloquerUrgence,
+  }) : _sonde = sondeIntegrite;
 
   /// Faux sur le web (ADR 0012) : voie d'urgence fermée, seule la personne
   /// de confiance débloque (R4 jamais assoupli).
   final bool urgenceAutorisee;
+
+  /// Q21 : ce qu'un téléphone rooté ou jailbreaké ferme parmi les déblocages.
+  final PolitiqueAppareilCompromis politiqueAppareil;
+  final SondeIntegrite _sonde;
 
   static const String cleTrimestreUrgence = 'urgence.dernier_trimestre';
 
@@ -139,6 +153,7 @@ final class MoteurRegles {
         return DeblocageNecessaire(
           besoins,
           urgencePossible: decision.urgencePossible,
+          appareilCompromis: decision.appareilCompromis,
         );
       case Acceptee(:final operations):
         final entrees = await _inscrire(operations, instant);
@@ -263,6 +278,18 @@ final class MoteurRegles {
       trimestreUrgenceStocke: await _stockage.lire(cleTrimestreUrgence),
       derniersPasStockes: derniersPas,
       urgenceAutorisee: urgenceAutorisee,
+      appareilCompromis: await _appareilCompromis(),
+      politiqueAppareil: politiqueAppareil,
     );
+  }
+
+  /// Q21 : une sonde en échec compte comme un téléphone compromis (refus
+  /// par défaut, MASVS-RESILIENCE).
+  Future<bool> _appareilCompromis() async {
+    try {
+      return (await _sonde.indices()).isNotEmpty;
+    } on Object {
+      return true;
+    }
   }
 }

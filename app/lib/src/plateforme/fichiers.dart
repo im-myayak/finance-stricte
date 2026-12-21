@@ -7,7 +7,11 @@ abstract interface class SelecteurFichiers {
   Future<Uint8List?> choisir();
 
   /// `true` si le fichier a été enregistré là où l'utilisateur l'a voulu.
-  Future<bool> enregistrer(String nom, Uint8List octets);
+  Future<bool> enregistrer(
+    String nom,
+    Uint8List octets, {
+    String titre = 'Enregistrer la sauvegarde',
+  });
 }
 
 final class SelecteurFichiersSysteme implements SelecteurFichiers {
@@ -27,11 +31,15 @@ final class SelecteurFichiersSysteme implements SelecteurFichiers {
   }
 
   @override
-  Future<bool> enregistrer(String nom, Uint8List octets) async {
+  Future<bool> enregistrer(
+    String nom,
+    Uint8List octets, {
+    String titre = 'Enregistrer la sauvegarde',
+  }) async {
     final uri = await FilePicker.saveFile(
       fileName: nom,
       bytes: octets,
-      dialogTitle: 'Enregistrer la sauvegarde',
+      dialogTitle: titre,
     );
     return uri != null;
   }

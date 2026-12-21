@@ -15,7 +15,7 @@ contrôle, heure réseau (Q19).
 | 4 | Faible | AUTH | Le PIN est une barrière logicielle : la clé de la base n'en dérive pas. Avec le root, l'empreinte Argon2id se lit et 10⁶ codes se testent hors-ligne. | Accepté : Q21 (pas de MAS-R complet en V1). Argon2id 19 Mio ralentit l'attaque. |
 | 5 | Faible | AUTH | Hors-ligne, avancer l'heure raccourcit l'attente après 5 échecs. Reculer l'heure est sans effet. | Accepté : même limite que Q19. |
 | 6 | Faible | CRYPTO | Mot de passe de sauvegarde et PIN en `String` Dart, non effaçables en mémoire. | Accepté : limite de la plateforme (cf. lot 0 n° 5). |
-| 7 | Info | PLATFORM | Code Swift (exclusion iCloud, voile natif) non compilé en CI : pas de runner macOS. | Ouvert : à compiler dès qu'un Mac ou un runner macOS est disponible (Q23). |
+| 7 | Info | PLATFORM | Code Swift (exclusion iCloud, voile natif) non compilé en CI : pas de runner macOS. | Corrigé au lot 6 : job « Build iOS (sans signature) » sur macos-latest. |
 | 8 | Info | AUTH | Comportement réel de l'invite biométrique (CryptoObject, invalidation après enrôlement d'un nouveau doigt / visage) non vérifiable en CI. | Ouvert : checklist manuelle sur appareil. |
 
 ## Points vérifiés sans constat

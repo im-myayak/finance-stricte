@@ -70,6 +70,39 @@ void main() {
       expect(activite, contains('FlutterFragmentActivity'));
     });
 
+    test('Q21 : sonde root branchée sur le canal, paquets déclarés', () {
+      final activite = _lire(
+        'android/app/src/main/kotlin/com/yaya/financestricte/'
+        'finance_stricte/MainActivity.kt',
+      );
+      expect(activite, contains('"indicesIntegrite"'));
+      final sonde = _lire(
+        'android/app/src/main/kotlin/com/yaya/financestricte/'
+        'finance_stricte/SondeRoot.kt',
+      );
+      final paquets = RegExp(
+        r'val PAQUETS_ROOT = listOf\((.*?)\)',
+        dotAll: true,
+      ).firstMatch(sonde)!.group(1)!;
+      for (final p in RegExp(r'"([a-z0-9_.]+)"').allMatches(paquets)) {
+        expect(
+          manifeste,
+          contains('<package android:name="${p.group(1)}" />'),
+          reason: 'visibilité Android 11+',
+        );
+      }
+      expect(sonde, contains('"erreurSonde"'));
+    });
+
+    test('version publiée : R8 et signature hors dépôt', () {
+      final gradle = _lire('android/app/build.gradle.kts');
+      expect(gradle, contains('isMinifyEnabled = true'));
+      expect(gradle, contains('isShrinkResources = true'));
+      expect(gradle, contains('key.properties'));
+      expect(gradle, isNot(contains('signingConfigs.getByName("debug")')));
+      expect(_lire('android/.gitignore'), contains('key.properties'));
+    });
+
     test('biométrie déclarée', () {
       expect(manifeste, contains('android.permission.USE_BIOMETRIC'));
     });
@@ -133,6 +166,11 @@ void main() {
       );
     });
 
+    test('Q21 : sonde jailbreak branchée sur le canal', () {
+      expect(delegue, contains('case "indicesIntegrite"'));
+      expect(delegue, contains('enum SondeJailbreak'));
+    });
+
     test('voile natif dans le sélecteur d’apps', () {
       expect(delegue, contains('UIScene.willDeactivateNotification'));
     });
@@ -141,6 +179,25 @@ void main() {
       expect(
         _lire('ios/Runner/Info.plist'),
         contains('NSFaceIDUsageDescription'),
+      );
+    });
+  });
+
+  group('Q22 : plantages', () {
+    test('aucune sortie console Flutter en version publiée', () {
+      final capture = _lire('lib/src/plantages.dart');
+      expect(
+        capture,
+        contains('if (afficherEnDebug) FlutterError.presentError'),
+      );
+      expect(capture, contains('afficherEnDebug = kDebugMode'));
+      expect(_lire('lib/main.dart'), contains('installerCapturePlantages('));
+    });
+
+    test('journal exclu d’iCloud', () {
+      expect(
+        _lire('lib/src/plateforme/fichier_plantages.dart'),
+        contains('exclureDeLaSauvegarde(f.path)'),
       );
     });
   });

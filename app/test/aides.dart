@@ -57,7 +57,11 @@ final class FichiersFaux implements SelecteurFichiers {
   @override
   Future<Uint8List?> choisir() async => aChoisir;
   @override
-  Future<bool> enregistrer(String nom, Uint8List octets) async {
+  Future<bool> enregistrer(
+    String nom,
+    Uint8List octets, {
+    String titre = '',
+  }) async {
     enregistres[nom] = octets;
     return true;
   }

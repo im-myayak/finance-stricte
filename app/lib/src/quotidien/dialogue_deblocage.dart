@@ -12,6 +12,7 @@ Future<Deblocage?> demanderDeblocage(
   BuildContext context, {
   required List<Besoin> besoins,
   required bool urgencePossible,
+  bool appareilCompromis = false,
   required String? personne,
   required EtatFinances etat,
 }) => showDialog<Deblocage>(
@@ -19,21 +20,29 @@ Future<Deblocage?> demanderDeblocage(
   builder: (_) => _DialogueDeblocage(
     besoins: besoins,
     urgencePossible: urgencePossible,
+    appareilCompromis: appareilCompromis,
     personne: personne,
     etat: etat,
   ),
 );
 
+/// Q21 : affiché quand la sonde root / jailbreak a relevé un indice.
+const avertissementAppareilCompromis =
+    'Ce téléphone semble rooté ou jailbreaké : l’urgence est fermée et '
+    'tout déblocage accordé est signalé dans le journal.';
+
 class _DialogueDeblocage extends StatefulWidget {
   const _DialogueDeblocage({
     required this.besoins,
     required this.urgencePossible,
+    required this.appareilCompromis,
     required this.personne,
     required this.etat,
   });
 
   final List<Besoin> besoins;
   final bool urgencePossible;
+  final bool appareilCompromis;
   final String? personne;
   final EtatFinances etat;
 
@@ -98,6 +107,13 @@ class _DialogueDeblocageState extends State<_DialogueDeblocage> {
               'Le déblocage et son motif restent dans le journal et les '
               'rapports.',
             ),
+            if (widget.appareilCompromis) ...[
+              const SizedBox(height: 12),
+              Text(
+                avertissementAppareilCompromis,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
             const SizedBox(height: 12),
             if (aucuneVoie)
               const Text(

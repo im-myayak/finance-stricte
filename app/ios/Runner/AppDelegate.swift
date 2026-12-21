@@ -1,4 +1,5 @@
 import Flutter
+import MachO
 import UIKit
 import UserNotifications
 
@@ -90,8 +91,66 @@ final class SecuritePlateforme: NSObject, FlutterPlugin {
       } catch {
         result(FlutterError(code: "exclusion", message: nil, details: nil))
       }
+    case "indicesIntegrite":
+      // Q21 : indices jailbreak (ADR 0015). Aucune donnée personnelle.
+      result(SondeJailbreak.indices())
     default:
       result(FlutterMethodNotImplemented)
     }
+  }
+}
+
+/// Q21 : détection jailbreak sans bibliothèque tierce ni réseau (ADR 0015).
+/// Contournable par un attaquant déterminé : ce n'est pas un MAS-R complet.
+/// Renvoie les noms de `IndiceCompromission` côté Dart.
+enum SondeJailbreak {
+  private static let chemins = [
+    "/Applications/Cydia.app", "/Applications/Sileo.app",
+    "/Applications/Zebra.app", "/Applications/Filza.app",
+    "/var/jb", "/var/binpack", "/usr/libexec/cydia", "/usr/sbin/sshd",
+    "/bin/bash", "/etc/apt", "/private/var/lib/apt",
+    "/Library/MobileSubstrate/MobileSubstrate.dylib",
+    "/usr/lib/libhooker.dylib", "/usr/lib/TweakInject",
+    "/.installed_dopamine", "/.bootstrapped",
+  ]
+
+  private static let bibliotheques = [
+    "frida", "mobilesubstrate", "substrateloader", "libhooker",
+    "tweakinject", "substitute", "cephei", "ellekit",
+  ]
+
+  static func indices() -> [String] {
+    #if targetEnvironment(simulator)
+      return []
+    #else
+      var indices: [String] = []
+      if chemins.contains(where: { FileManager.default.fileExists(atPath: $0) }) {
+        indices.append("jailbreak")
+      }
+      if ecritureHorsBacASable() { indices.append("ecritureHorsBacASable") }
+      if injectionChargee() { indices.append("outilInjection") }
+      return indices
+    #endif
+  }
+
+  /// Une app hors jailbreak ne peut pas écrire hors de son bac à sable.
+  private static func ecritureHorsBacASable() -> Bool {
+    let chemin = "/private/finance_stricte_sonde.txt"
+    do {
+      try "x".write(toFile: chemin, atomically: true, encoding: .utf8)
+      try? FileManager.default.removeItem(atPath: chemin)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  private static func injectionChargee() -> Bool {
+    for i in 0..<_dyld_image_count() {
+      guard let nom = _dyld_get_image_name(i) else { continue }
+      let chemin = String(cString: nom).lowercased()
+      if bibliotheques.contains(where: { chemin.contains($0) }) { return true }
+    }
+    return false
   }
 }

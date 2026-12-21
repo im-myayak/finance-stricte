@@ -1,0 +1,2 @@
+# Failles « high » MobSF acceptées, un titre exact par ligne.
+# Chaque ligne doit renvoyer à un constat de docs/securite/audit-masvs-l2.md.

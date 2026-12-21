@@ -75,6 +75,22 @@ final urgenceAutoriseeProvider = Provider<bool>(
   (ref) => plateforme.urgenceAutorisee,
 );
 
+/// Q22 : journal local des plantages, sans montants (remplacé dans main).
+final journalPlantagesProvider = Provider<JournalPlantages>(
+  (ref) => JournalPlantages(FichierTexteEnMemoire()),
+);
+
+/// Q21 : sonde root / jailbreak.
+final sondeIntegriteProvider = Provider<SondeIntegrite>(
+  (ref) => const SondeIntegriteNative(),
+);
+
+/// Q21 : ce qu'un téléphone rooté ou jailbreaké ferme parmi les
+/// déblocages R4 (ADR 0015).
+final politiqueAppareilProvider = Provider<PolitiqueAppareilCompromis>(
+  (ref) => PolitiqueAppareilCompromis.bloquerUrgence,
+);
+
 /// Base chiffrée, ouverte une seule fois pour toute l'application.
 ///
 /// Pas de nouvelle tentative automatique (Riverpod 3 réessaie par défaut) :
@@ -116,6 +132,8 @@ final moteurProvider = FutureProvider<MoteurRegles>(retry: _jamais, (
     verificateur: VerificateurTotp(coffre),
     stockage: coffre,
     urgenceAutorisee: ref.watch(urgenceAutoriseeProvider),
+    sondeIntegrite: ref.watch(sondeIntegriteProvider),
+    politiqueAppareil: ref.watch(politiqueAppareilProvider),
   );
   await moteur.ouvrir();
   return moteur;
