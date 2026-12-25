@@ -1,0 +1,9 @@
+# Failles « high » MobSF acceptées, un titre exact par ligne.
+# Chaque ligne doit renvoyer à un constat de docs/securite/audit-masvs-l2.md.
+# APK de CI volontairement non signé : seule beta.yml signe (audit, MobSF n° 1).
+Missing Code Signing certificate
+# minSdk 24 : téléphones Android d'entrée de gamme (CDC) ; audit, MobSF n° 2.
+App can be installed on a vulnerable unpatched Android version 7.0, [minSdk=24]
+# androidx.biometric CryptoObjectUtils : clé « fausse » AES/CBC qui ne chiffre
+# aucune donnée (sert à exiger la biométrie forte). Audit, MobSF n° 3.
+The App uses the encryption mode CBC with PKCS5/PKCS7 padding. This configuration is vulnerable to padding oracle attacks.

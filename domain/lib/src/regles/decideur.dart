@@ -4,6 +4,7 @@ import '../temps/jour.dart';
 import 'commandes.dart';
 import 'etat.dart';
 import 'evenements.dart';
+import 'integrite.dart';
 import 'modele.dart';
 import 'refus.dart';
 
@@ -17,6 +18,8 @@ final class Contexte {
     this.trimestreUrgenceStocke,
     this.derniersPasStockes = const {},
     this.urgenceAutorisee = true,
+    this.appareilCompromis = false,
+    this.politiqueAppareil = PolitiqueAppareilCompromis.bloquerUrgence,
   });
 
   /// Instant de l'horloge de confiance, UTC.
@@ -41,6 +44,22 @@ final class Contexte {
   /// ne survit pas au retour à une ancienne copie des données.
   final bool urgenceAutorisee;
 
+  /// Q21 : vrai si le téléphone semble rooté ou jailbreaké.
+  final bool appareilCompromis;
+
+  /// Q21 : ce que [appareilCompromis] ferme parmi les déblocages R4.
+  final PolitiqueAppareilCompromis politiqueAppareil;
+
+  /// Vrai si la voie d'urgence est fermée par Q21.
+  bool get urgenceFermeeParAppareil =>
+      appareilCompromis &&
+      politiqueAppareil != PolitiqueAppareilCompromis.avertir;
+
+  /// Vrai si la voie de la personne de confiance est fermée par Q21.
+  bool get confianceFermeeParAppareil =>
+      appareilCompromis &&
+      politiqueAppareil == PolitiqueAppareilCompromis.bloquerTout;
+
   Jour get aujourdhui => Jour.depuisInstant(instant);
 }
 
@@ -64,9 +83,16 @@ final class Refusee extends Decision {
 
 /// La commande n'est possible que par un déblocage R4.
 final class DeblocageRequis extends Decision {
-  const DeblocageRequis(this.besoins, {this.urgenceAutorisee = true});
+  const DeblocageRequis(
+    this.besoins, {
+    this.urgenceAutorisee = true,
+    this.appareilCompromis = false,
+  });
   final List<Besoin> besoins;
   final bool urgenceAutorisee;
+
+  /// Q21 : téléphone rooté ou jailbreaké (avertissement à l'écran).
+  final bool appareilCompromis;
 
   /// Vrai si la voie d'urgence est ouverte et suffit pour tous les besoins
   /// (Q10). Le quota du trimestre est vérifié au moment du déblocage.
@@ -102,7 +128,9 @@ final class Decideur {
       if (deblocage == null) {
         return DeblocageRequis(
           plan.besoins,
-          urgenceAutorisee: ctx.urgenceAutorisee,
+          urgenceAutorisee:
+              ctx.urgenceAutorisee && !ctx.urgenceFermeeParAppareil,
+          appareilCompromis: ctx.appareilCompromis,
         );
       }
       final accord = _validerDeblocage(deblocage, plan.besoins, ctx);
@@ -169,9 +197,14 @@ final class Decideur {
       'motif': d.motif.trim(),
       'besoins': [for (final b in besoins) b.versDonnees()],
       'trimestre': trimestre,
+      // Q21 : le déblocage accordé sur un téléphone suspect reste visible.
+      if (ctx.appareilCompromis) 'appareil_compromis': true,
     };
     switch (d) {
       case DeblocageConfiance():
+        if (ctx.confianceFermeeParAppareil) {
+          _refuser(CodeRefus.appareilCompromis);
+        }
         final p = etat.personneActive(ctx.aujourdhui);
         if (p == null) _refuser(CodeRefus.aucunePersonneDeConfiance);
         final pas = _pasValide(p.id, ctx.pasConfiance, ctx);
@@ -191,6 +224,13 @@ final class Decideur {
 
   void _verifierQuotaUrgence(Contexte ctx) {
     if (!ctx.urgenceAutorisee) _refuser(CodeRefus.urgenceIndisponible);
+    if (ctx.urgenceFermeeParAppareil) {
+      _refuser(
+        ctx.confianceFermeeParAppareil
+            ? CodeRefus.appareilCompromis
+            : CodeRefus.urgenceAppareilCompromis,
+      );
+    }
     final t = ctx.aujourdhui.trimestre;
     if (etat.trimestresUrgence.contains(t) || ctx.trimestreUrgenceStocke == t) {
       _refuser(CodeRefus.quotaUrgenceEpuise);

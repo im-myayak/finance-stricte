@@ -1,0 +1,61 @@
+name: Bêta (AAB signé)
+
+# Test fermé Google Play (lot 6, docs/beta/test-ferme-google-play.md).
+# Lancé à la main ; l'envoi dans la Play Console reste manuel.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    name: AAB signé par la clé d'envoi
+    runs-on: ubuntu-latest
+    environment: beta
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Clé d'envoi (secrets de l'environnement « beta »)
+        env:
+          CLE_ENVOI_BASE64: ${{ secrets.CLE_ENVOI_BASE64 }}
+          CLE_ENVOI_MDP: ${{ secrets.CLE_ENVOI_MDP }}
+          CLE_ENVOI_ALIAS: ${{ secrets.CLE_ENVOI_ALIAS }}
+        run: |
+          test -n "$CLE_ENVOI_BASE64" || { echo 'Secret CLE_ENVOI_BASE64 absent.' >&2; exit 1; }
+          echo "$CLE_ENVOI_BASE64" | base64 -d > "$RUNNER_TEMP/envoi.jks"
+          umask 077
+          cat > app/android/key.properties <<PROPS
+          storeFile=$RUNNER_TEMP/envoi.jks
+          storePassword=$CLE_ENVOI_MDP
+          keyPassword=$CLE_ENVOI_MDP
+          keyAlias=$CLE_ENVOI_ALIAS
+          PROPS
+          sed -i 's/^ *//' app/android/key.properties
+      - run: ./tool/construire_android.sh
+      - name: Signature vérifiée
+        run: jarsigner -verify app/build/app/outputs/bundle/release/app-release.aab
+      - name: Nettoyage de la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/envoi.jks" app/android/key.properties
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: aab-beta
+          path: app/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: symboles-dart
+          path: app/build/symboles
+          retention-days: 90

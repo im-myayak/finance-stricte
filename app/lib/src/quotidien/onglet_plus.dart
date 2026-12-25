@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ecrans/ecran_plantages.dart';
 import '../ecrans/ecran_sauvegarde.dart';
 import '../fournisseurs.dart';
 import '../plateforme/cablage.dart' as plateforme;
@@ -103,6 +104,12 @@ class OngletPlus extends ConsumerWidget {
             leading: const Icon(Icons.save_outlined),
             title: const Text('Sauvegarde'),
             onTap: () => ouvrir(context, const EcranSauvegarde()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.bug_report_outlined),
+            title: const Text('Journal des plantages'),
+            subtitle: const Text('Local, sans montants, exportable'),
+            onTap: () => ouvrir(context, const EcranPlantages()),
           ),
         ],
       ),

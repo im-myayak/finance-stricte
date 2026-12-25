@@ -127,6 +127,46 @@ jobs:
       - working-directory: app
         run: flutter build apk --debug
 
+  android-publie:
+    name: Build Android publié (AAB, R8, Dart obscurci)
+    runs-on: ubuntu-latest
+    needs: [analyse]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      # Non signé ici : la signature n'a lieu que dans beta.yml (secrets).
+      - run: ./tool/construire_android.sh
+
+  ios:
+    # Compile le Swift (exclusion iCloud, voile, sonde jailbreak) : revue
+    # lot 3 n° 7. Pas de signature : ni compte Apple ni TestFlight (Q23).
+    name: Build iOS (sans signature)
+    runs-on: macos-latest
+    needs: [analyse]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - working-directory: app
+        run: flutter build ios --release --no-codesign --obfuscate --split-debug-info=build/symboles
+
   web:
     name: Build web (WebAssembly)
     runs-on: ubuntu-latest

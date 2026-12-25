@@ -32,6 +32,8 @@ final class Banc {
     this.stockage,
     this.journal, {
     this.urgenceAutorisee = true,
+    this.sonde = const SondeIntegriteNeutre(),
+    this.politique = PolitiqueAppareilCompromis.bloquerUrgence,
   });
 
   final SystemeFaux sys;
@@ -41,6 +43,8 @@ final class Banc {
 
   /// Faux sur le web (ADR 0012) : seule la personne de confiance débloque.
   final bool urgenceAutorisee;
+  final SondeIntegrite sonde;
+  final PolitiqueAppareilCompromis politique;
   late MoteurRegles moteur;
 
   /// 9 décembre 2026, 10 h. Jour de paie : le 25.
@@ -49,6 +53,9 @@ final class Banc {
   static Future<Banc> creer({
     DateTime? le,
     bool urgenceAutorisee = true,
+    SondeIntegrite sonde = const SondeIntegriteNeutre(),
+    PolitiqueAppareilCompromis politique =
+        PolitiqueAppareilCompromis.bloquerUrgence,
   }) async {
     final b = Banc._(
       SystemeFaux(le ?? debut),
@@ -56,6 +63,8 @@ final class Banc {
       StockageSecuriseEnMemoire(),
       StockageJournalEnMemoire(),
       urgenceAutorisee: urgenceAutorisee,
+      sonde: sonde,
+      politique: politique,
     );
     await b.rouvrir();
     return b;
@@ -83,6 +92,8 @@ final class Banc {
       verificateur: VerificateurTotp(stockage),
       stockage: stockage,
       urgenceAutorisee: urgenceAutorisee,
+      sondeIntegrite: sonde,
+      politiqueAppareil: politique,
     );
     await moteur.ouvrir();
   }

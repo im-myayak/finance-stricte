@@ -13,7 +13,7 @@ Périmètre : PR 1 (workspace, `Gnf`, base chiffrée, clé, CI).
 | 4 | Faible | STORAGE | iOS : le fichier de base est inclus dans la sauvegarde iCloud/iTunes. Il est chiffré et la clé reste sur l'appareil (`this_device`), donc illisible ailleurs, mais rien ne justifie de l'exporter. | Corrigé au lot 3 : `isExcludedFromBackup` posé à chaque ouverture (voir revue-lot3.md). |
 | 5 | Faible | CRYPTO | La clé circule en `String` vers l'isolat Drift et reste en mémoire le temps de la session (les `String` Dart ne s'effacent pas). | Accepté : limite de la plateforme ; la base reste ouverte de toute façon. |
 | 6 | Info | PLATFORM | Pas encore de `FLAG_SECURE` (captures d'écran, aperçu dans les apps récentes). | Corrigé au lot 3. |
-| 7 | Info | RESILIENCE | Pas d'obfuscation (`--obfuscate --split-debug-info`) ni de détection root/jailbreak (Q21). | Prévu lot 6. |
+| 7 | Info | RESILIENCE | Pas d’obfuscation (`--obfuscate --split-debug-info`) ni de détection root/jailbreak (Q21). | Corrigé au lot 6 (ADR 0015, audit-masvs-l2.md). |
 
 ## Points vérifiés sans constat
 
