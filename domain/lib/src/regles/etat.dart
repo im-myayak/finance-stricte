@@ -328,8 +328,9 @@ final class EtatFinances {
     final partReserve = _signe(_g(d, 'part_reserve'), signe);
     switch (d['lien']) {
       case 'engagement':
-        engagements[_s(d, 'lien_id')]!.reserve -=
-            partReserve + _signe(_g(d, 'reste_fin_periode'), signe);
+        engagements[_s(d, 'lien_id')]!
+          ..reserve -= partReserve + _signe(_g(d, 'reste_fin_periode'), signe)
+          ..totalPaye += m;
         _ajouter(
           restesFinPeriode,
           periode,

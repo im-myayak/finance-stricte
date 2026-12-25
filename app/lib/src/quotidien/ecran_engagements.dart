@@ -3,21 +3,28 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../fournisseurs.dart';
 import '../widgets/mise_en_page.dart';
 import 'champs.dart';
 import 'ecran_principal.dart';
 import 'finances.dart';
+import 'formulaires_operations.dart';
 import 'libelles.dart';
+import 'suivi.dart';
 
 /// Engagements fixes : prélevés avant les coffres à chaque salaire (R1).
-/// Le paiement est une dépense liée à l'engagement (Q14). Rappels et
-/// statut payé / en retard : lot 5.
+/// Le paiement est une dépense liée à l'engagement (Q14). US-08 : statut
+/// payé / en retard et rappel la veille.
 class EcranEngagements extends ConsumerWidget {
   const EcranEngagements({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final e = ref.watch(etatFinancesProvider)!;
+    final jour = aujourdhui(ref);
+    final planificateur = ref.watch(planificateurRappelsProvider);
+    final autorises = ref.watch(rappelsAutorisesProvider).value;
+    final erreur = Theme.of(context).colorScheme.error;
     return Scaffold(
       appBar: AppBar(title: const Text('Engagements fixes')),
       floatingActionButton: FloatingActionButton.extended(
@@ -29,20 +36,60 @@ class EcranEngagements extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 88),
           children: [
-            for (final g in e.engagements.values)
-              ListTile(
-                title: Text(g.nom),
+            if (!planificateur.disponible)
+              const ListTile(
+                leading: Icon(Icons.notifications_off_outlined),
+                title: Text('Pas de rappel dans le navigateur'),
                 subtitle: Text(
-                  [
-                    '${gnf(g.montant)} le ${g.jourDuMois}',
-                    'réservé ${gnf(g.reserve)}',
-                    if (g.arreteLe != null)
-                      'arrêté au ${formaterJour(g.arreteLe!)}',
-                  ].join(' · '),
+                  'Les échéances sont signalées sur l’accueil. Les rappels '
+                  'la veille sonnent sur Android et iPhone.',
                 ),
-                onTap: g.arreteLe != null
-                    ? null
-                    : () => _arreter(context, ref, g),
+              )
+            else if (autorises == false)
+              ListTile(
+                leading: const Icon(Icons.notifications_active_outlined),
+                title: const Text('Activer les rappels'),
+                subtitle: const Text(
+                  'Une notification la veille de chaque échéance, à 9 h.',
+                ),
+                onTap: () async {
+                  await planificateur.demanderAutorisation();
+                  ref.invalidate(rappelsAutorisesProvider);
+                  await synchroniserRappels(
+                    planificateur,
+                    ref.read(etatFinancesProvider),
+                    ref.read(heureSystemeProvider).maintenant(),
+                  );
+                },
+              ),
+            for (final g in e.engagements.values)
+              Builder(
+                builder: (context) {
+                  final s = statutEcheances(g, jour);
+                  final aPayer =
+                      s.etat == EtatEcheance.enRetard ||
+                      s.etat == EtatEcheance.aPayerAujourdhui;
+                  return ListTile(
+                    title: Text(g.nom),
+                    isThreeLine: true,
+                    subtitle: Text(
+                      '${['${gnf(g.montant)} le ${g.jourDuMois}', 'réservé ${gnf(g.reserve)}', if (g.arreteLe != null) 'arrêté au ${formaterJour(g.arreteLe!)}'].join(' · ')}\n${libelleStatut(s)}',
+                      style: aPayer ? TextStyle(color: erreur) : null,
+                    ),
+                    trailing: s.etat == EtatEcheance.termine
+                        ? null
+                        : TextButton(
+                            onPressed: () => ouvrir(
+                              context,
+                              FormulaireDepense(engagement: g.id),
+                            ),
+                            child: const Text('Payer'),
+                          ),
+                    onTap: g.arreteLe != null
+                        ? null
+                        : () => _arreter(context, ref, g),
+                  );
+                },
               ),
           ],
         ),
