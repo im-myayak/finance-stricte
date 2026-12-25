@@ -96,6 +96,24 @@ final class MoteurRegles {
   Future<Resultat> executer(Commande commande, {Deblocage? deblocage}) =>
       _enFile(() => _executer(commande, deblocage));
 
+  /// Décide [commande] sans rien inscrire, sinon les clôtures échues : le
+  /// résumé affiché avant validation (US-03), ou le déblocage à prévoir.
+  Future<Decision> simuler(Commande commande) => _enFile(() async {
+    final DateTime instant;
+    try {
+      instant = await _horloge.maintenant();
+    } on HorlogeReculee {
+      return const Refusee(Refus(CodeRefus.horlogeNonFiable));
+    }
+    await _cloturer(instant);
+    final fiabilite = await _horloge.fiabilite();
+    final ctx = await _contexte(commande, null, instant, fiabilite);
+    return Decideur(_etat).decider(commande, ctx);
+  });
+
+  /// Journal complet, de la première entrée à la dernière (R5), en lecture.
+  Stream<EntreeJournal> journal() => _registre.lireTout();
+
   Future<T> _enFile<T>(Future<T> Function() f) {
     final r = _file.then((_) => f());
     _file = r.then((_) {}, onError: (_) {});

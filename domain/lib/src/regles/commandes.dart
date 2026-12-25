@@ -179,11 +179,16 @@ final class SaisirDepense extends Commande {
     this.categorie,
     this.lien,
     this.note,
+    this.frais = Gnf.zero,
   });
   final String id;
   final String compte;
   final Gnf montant;
   final Jour jour;
+
+  /// Frais de l'opérateur (modèles Mobile Money, US-04) : dépense dans la
+  /// catégorie Frais (Q15), prélevée sur le même compte et le disponible.
+  final Gnf frais;
 
   /// Obligatoire pour une dépense courante, interdite si [lien] est donné.
   final String? categorie;

@@ -17,3 +17,4 @@ pas ; on la remplace par une nouvelle qui la cite.
 | [0010](0010-acces-et-sauvegarde.md) | Accès (PIN, biométrie) et sauvegarde chiffrée | Acceptée |
 | [0011](0011-heure-reseau-https.md) | Heure réseau par HTTPS | Acceptée |
 | [0012](0012-version-web.md) | Version web (navigateur, GitHub Pages) | Acceptée |
+| [0013](0013-ecrans-du-quotidien.md) | Écrans du quotidien (lot 4) | Acceptée |
