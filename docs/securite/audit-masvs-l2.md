@@ -34,7 +34,7 @@ sur appareil à faire avant l'envoi · ⚠️ écart accepté · ➖ sans objet.
 | **RESILIENCE-4** anti-analyse dynamique | ✅ partiel | Frida / Xposed / Substrate chargés détectés par la sonde ; pas d'anti-débogage (Q21). |
 | **PRIVACY-1** collecte minimale | ✅ | Aucune donnée collectée ni envoyée ; pas d'analytics, pas d'outil de crash (Q22). |
 | **PRIVACY-2** pas d'identification | ✅ | Aucun identifiant publicitaire ni appareil lu. |
-| **PRIVACY-3** transparence | 🟡 | Politique de confidentialité rédigée (`docs/beta/politique-confidentialite.md`) ; à publier à une URL (GitHub Pages) avant l'envoi. |
+| **PRIVACY-3** transparence | 🟡 | Politique publiée par GitHub Pages (`app/web/confidentialite.html`) ; adresse de contact à compléter avant l'envoi. |
 | **PRIVACY-4** contrôle par l'utilisateur | ✅ | Export (sauvegarde, plantages) toujours à l'initiative de l'utilisateur ; journal des plantages vidable. |
 
 ## Constats du lot 6

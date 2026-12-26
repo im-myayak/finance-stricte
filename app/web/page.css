@@ -4,3 +4,8 @@ html, body { margin: 0; background: #fbfdf7; color: #1a1c19;
   text-align: center; line-height: 1.5; }
 .message h1 { font-size: 1.4rem; }
 [hidden] { display: none !important; }
+/* Pages statiques (politique de confidentialité). */
+.document { max-width: 42rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
+  line-height: 1.6; }
+.document h1 { font-size: 1.5rem; }
+.document h2 { font-size: 1.15rem; margin-top: 2rem; }
