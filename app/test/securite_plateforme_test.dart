@@ -219,6 +219,13 @@ void main() {
       expect(index, isNot(contains(RegExp(r'<script>'))));
     });
 
+    test('politique de confidentialité : page statique, aucun script', () {
+      final page = _lire('web/confidentialite.html');
+      expect(page, contains("default-src 'none'"));
+      expect(page, isNot(contains('<script')));
+      expect(page, contains('Données collectées : aucune'));
+    });
+
     test('pas d’affichage dans un cadre (pas d’en-tête possible)', () {
       expect(index, contains('src="garde.js"'));
       expect(_lire('web/garde.js'), contains('window.top !== window.self'));

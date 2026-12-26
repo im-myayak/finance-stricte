@@ -36,8 +36,9 @@ Avant chaque envoi : augmenter `version:` dans `app/pubspec.yaml`
 ## 2. Play Console
 - [ ] Créer l'app (nom « Finance stricte », gratuite, application).
 - [ ] Contenu de l'app :
-  - Politique de confidentialité : URL publique de
-    `politique-confidentialite.md` (GitHub Pages).
+  - Politique de confidentialité :
+    <https://im-myayak.github.io/finance-stricte/confidentialite.html>
+    (`politique-confidentialite.md`).
   - Sécurité des données : **aucune donnée collectée, aucune partagée** ;
     données chiffrées ; suppression = désinstaller l'app (pas de compte).
   - Publicités : non. Accès à l'app : tout est local, aucun identifiant à
@@ -45,7 +46,7 @@ Avant chaque envoi : augmenter `version:` dans `app/pubspec.yaml`
   - Public cible : 18 ans et plus. Application financière : déclarer
     « gestion de budget personnel », ni prêt, ni paiement, ni crypto.
   - Notifications (Android 13+) : rappels d'échéance la veille.
-- [ ] Fiche : description courte et longue en français, icône 512 px,
+- [ ] Fiche : textes et liste des captures dans `fiche-play.md` ; icône 512 px,
       bannière 1024×500, au moins 2 captures (téléphone). Captures
       d'écran bloquées par `FLAG_SECURE` : les faire sur un build de
       débogage avec un jeu de données fictif.
